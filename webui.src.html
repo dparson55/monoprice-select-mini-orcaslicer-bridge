@@ -1,0 +1,2275 @@
+<!-- Minify npx --yes html-minifier-terser ^
+                --collapse-whitespace ^
+                --remove-comments ^
+                --remove-attribute-quotes ^
+                --remove-optional-tags ^
+                --remove-redundant-attributes ^
+                --minify-css true ^
+                --minify-js "{\"compress\":{\"passes\":2}}" ^
+                    "!SRC_FILE!" -o "!OUT_FILE!"
+-->
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>MP Select Mini Control</title>
+        <script>
+            (() => {
+                try {
+                    const savedTheme = localStorage.getItem('printerDarkMode');
+                    const systemPrefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+                    const useDarkMode = savedTheme === '1' || (savedTheme === null && systemPrefersDark);
+                    if (useDarkMode) document.documentElement.setAttribute('data-bs-theme', 'dark');
+                } catch (_) {}
+            })();
+        </script>
+        <link
+            rel="icon"
+            href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ctext y='14' font-size='14'%3E🧊%3C/text%3E%3C/svg%3E"
+        />
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" />
+        <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+        <style>
+            :root {
+                --accent-color: #00675b;
+                --accent-hover: #008172;
+                --accent-active: #005248;
+                --accent-ring: rgba(0, 103, 91, 0.25);
+                --terminal-bg: #f7f8fa;
+                --terminal-text: #0f766e;
+                --hotend-color: #f25c5c;
+                --hotend-tint-bg: rgba(242, 92, 92, 0.16);
+                --hotend-tint-border: rgba(242, 92, 92, 0.45);
+                --bed-color: #22b0f0;
+                --bed-tint-bg: rgba(34, 176, 240, 0.16);
+                --bed-tint-border: rgba(34, 176, 240, 0.45);
+                --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            }
+            :root:not([data-bs-theme='dark']) {
+                --bs-body-bg: #f3f4f6;
+                --bs-body-bg-rgb: 243, 244, 246;
+                --bs-tertiary-bg: #f3f4f6;
+                --bs-tertiary-bg-rgb: 243, 244, 246;
+                --bs-secondary-bg: #eceef1;
+                --bs-card-bg: #ffffff;
+                --bs-border-color: #dfe3e8;
+                --input-border: #b8bec6;
+                --input-border-hover: #8c95a0;
+            }
+            [data-bs-theme='dark'] {
+                --bs-body-bg: #262626;
+                --bs-body-bg-rgb: 38, 38, 38;
+                --bs-tertiary-bg: #262626;
+                --bs-tertiary-bg-rgb: 38, 38, 38;
+                --bs-secondary-bg: #363636;
+                --bs-card-bg: #303030;
+                --bs-border-color: #424242;
+                --input-border: #525252;
+                --input-border-hover: #737373;
+                --terminal-bg: #1e1e1e;
+                --terminal-text: #a5d6ff;
+            }
+            :root:not([data-bs-theme='dark']) .card {
+                box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04) !important;
+            }
+            [class*='btn-outline-'] {
+                --bs-btn-bg: var(--bs-tertiary-bg);
+            }
+            :root:not([data-bs-theme='dark']) .btn-outline-warning {
+                --bs-btn-color: #b38600;
+                --bs-btn-border-color: #eab308;
+                --bs-btn-hover-bg: #ffc107;
+                --bs-btn-hover-border-color: #ffc107;
+                --bs-btn-active-bg: #eab308;
+                --bs-btn-active-border-color: #eab308;
+            }
+            .btn-outline-success,
+            #startPrintBtn {
+                --bs-btn-hover-color: #fff;
+                --bs-btn-hover-bg: var(--accent-hover);
+                --bs-btn-hover-border-color: var(--accent-hover);
+                --bs-btn-active-color: #fff;
+                --bs-btn-active-bg: var(--accent-active);
+                --bs-btn-active-border-color: var(--accent-active);
+            }
+            .btn-outline-success {
+                --bs-btn-color: var(--accent-hover);
+                --bs-btn-border-color: var(--accent-hover);
+            }
+            #startPrintBtn {
+                --bs-btn-color: #fff;
+                --bs-btn-bg: var(--accent-color);
+                --bs-btn-border-color: var(--accent-color);
+            }
+            .form-control {
+                border-color: var(--input-border);
+            }
+            .form-control:hover:not(:focus) {
+                border-color: var(--input-border-hover);
+            }
+            .form-control:focus {
+                border-color: var(--accent-color);
+                box-shadow: 0 0 0 2px var(--accent-ring);
+            }
+
+            .d-none {
+                display: none !important;
+            }
+            .is-disabled {
+                pointer-events: none;
+                opacity: 0.42;
+                filter: grayscale(35%);
+            }
+            .tabular {
+                font-variant-numeric: tabular-nums;
+            }
+            @media (min-width: 992px) {
+                .workspace-shell {
+                    max-width: 1680px;
+                    max-height: 920px;
+                }
+            }
+
+            .status-pill {
+                display: inline-flex;
+                align-items: center;
+                gap: 6px;
+                padding: 4px 12px;
+                border-radius: 999px;
+                font-size: 0.8rem;
+                font-weight: 600;
+                background: var(--bs-tertiary-bg);
+                border: 1px solid var(--bs-border-color);
+            }
+            .status-alert,
+            .guard-btn.temp-alert,
+            .guard-btn.temp-alert:hover {
+                color: #fff !important;
+                border-color: transparent !important;
+                animation: pulseAlertBg 0.75s infinite alternate ease-in-out;
+            }
+            @keyframes pulseAlertBg {
+                from {
+                    background-color: #d97706;
+                }
+                to {
+                    background-color: #dc2626;
+                }
+            }
+            #printProgress {
+                background-color: var(--accent-color);
+                animation: progress-bar-stripes 1s linear infinite;
+            }
+            .status-dot {
+                width: 8px;
+                height: 8px;
+                border-radius: 50%;
+                background: #94a3b8;
+            }
+            .conn-connecting .status-dot {
+                background: #f59e0b;
+            }
+            .conn-connected .status-dot {
+                background: #10b981;
+                box-shadow: 0 0 6px #10b981;
+            }
+            .conn-disconnected .status-dot {
+                background: #ef4444;
+            }
+            .icon-btn {
+                width: 31px;
+                height: 31px;
+                padding: 0;
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+            }
+            .icon-sun,
+            [data-bs-theme='dark'] .icon-moon {
+                display: none;
+            }
+            [data-bs-theme='dark'] .icon-sun {
+                display: inline;
+            }
+            .upload-zone {
+                border: 1px dashed var(--bs-secondary-color);
+                border-radius: var(--bs-border-radius-sm);
+                background: var(--bs-tertiary-bg);
+                padding: 0.25rem 0.75rem;
+                font-size: 0.875rem;
+                text-align: center;
+                cursor: pointer;
+                transition:
+                    border-color 0.15s ease,
+                    background-color 0.15s ease;
+                color: var(--bs-secondary-color);
+            }
+            .upload-zone:hover,
+            .upload-zone.drag-over {
+                border-color: #3b82f6;
+                background: rgba(234, 240, 250, 0.08);
+                color: var(--bs-body-color);
+            }
+
+            .guard-btn {
+                display: inline-flex;
+                align-items: center;
+                gap: 6px;
+                font-weight: 600;
+                border: 1px solid var(--bs-border-color);
+                background: var(--bs-tertiary-bg);
+                color: var(--bs-secondary-color);
+                transition: all 0.15s ease;
+            }
+            .guard-btn:hover {
+                border-color: var(--bs-secondary-color);
+                background: var(--bs-secondary-bg);
+                color: var(--bs-body-color);
+            }
+            .guard-btn:active {
+                transform: scale(0.97);
+            }
+            .guard-btn.fan-armed svg,
+            .guard-btn.temp-armed svg {
+                animation: shieldPulse 2.4s ease-in-out infinite;
+            }
+            .guard-btn.temp-alert:hover {
+                filter: brightness(0.92);
+            }
+            .guard-btn[class*='-waiting'],
+            .guard-btn[class*='-armed'],
+            .guard-btn.temp-tripped {
+                border-color: var(--gb);
+                background: var(--gbg);
+                color: var(--gc, #fff);
+            }
+            .guard-btn[class*='-waiting']:hover,
+            .guard-btn[class*='-armed']:hover,
+            .guard-btn.temp-tripped:hover {
+                border-color: var(--gbh);
+                background: var(--gbgh);
+                color: var(--gc, #fff);
+            }
+            .guard-btn.fan-waiting {
+                --gb: #7dd3fc;
+                --gbg: rgba(14, 165, 233, 0.08);
+                --gc: #0284c7;
+                --gbh: #38bdf8;
+                --gbgh: rgba(14, 165, 233, 0.18);
+            }
+            .guard-btn.fan-armed {
+                --gb: #0284c7;
+                --gbg: #0284c7;
+                --gbh: #0369a1;
+                --gbgh: #0369a1;
+            }
+            .guard-btn.temp-waiting {
+                --gb: #6ee7b7;
+                --gbg: rgba(16, 185, 129, 0.08);
+                --gc: #059669;
+                --gbh: #34d399;
+                --gbgh: rgba(16, 185, 129, 0.18);
+            }
+            .guard-btn.temp-armed {
+                --gb: #059669;
+                --gbg: #059669;
+                --gbh: #047857;
+                --gbgh: #047857;
+            }
+            .guard-btn.temp-tripped {
+                --gb: #dc2626;
+                --gbg: #dc2626;
+                --gbh: #b91c1c;
+                --gbgh: #b91c1c;
+            }
+            @keyframes shieldPulse {
+                0%,
+                100% {
+                    opacity: 1;
+                }
+                50% {
+                    opacity: 0.55;
+                }
+            }
+            #audioUnlockBanner {
+                background: var(--hotend-tint-bg);
+                border-color: var(--hotend-tint-border);
+                color: var(--bs-body-color);
+                animation: bannerGlow 0.5s ease-in-out infinite alternate;
+            }
+            #audioUnlockBanner strong {
+                color: var(--hotend-color);
+            }
+            #audioUnlockBanner.banner-closing {
+                animation: none;
+                overflow: hidden;
+                max-height: 0 !important;
+                margin-top: 0 !important;
+                padding-block: 0 !important;
+                border-width: 0 !important;
+                opacity: 0;
+                transition:
+                    max-height 0.25s ease,
+                    margin-top 0.25s ease,
+                    padding 0.25s ease,
+                    border-width 0.25s ease,
+                    opacity 0.18s ease;
+            }
+            @keyframes bannerGlow {
+                from {
+                    border-color: var(--hotend-tint-border);
+                    box-shadow: 0 0 0 0 transparent;
+                }
+                to {
+                    border-color: var(--hotend-color);
+                    box-shadow: 0 0 8px 2px var(--hotend-tint-border);
+                }
+            }
+
+            .target-badge {
+                min-width: 54px;
+                text-align: center;
+                font-size: 0.78rem;
+                font-weight: 600;
+                padding: 2px 8px;
+                border-radius: 6px;
+                background: var(--bs-tertiary-bg);
+                border: 1px solid var(--bs-border-color);
+                color: var(--bs-secondary-color);
+            }
+            .target-badge.active-hotend {
+                background: var(--hotend-tint-bg);
+                border-color: var(--hotend-tint-border);
+                color: var(--hotend-color);
+            }
+            .target-badge.active-bed {
+                background: var(--bed-tint-bg);
+                border-color: var(--bed-tint-border);
+                color: var(--bed-color);
+            }
+            .jog-grid {
+                display: grid;
+                grid-template-columns: repeat(5, 42px);
+                grid-template-rows: repeat(5, 40px);
+            }
+            .jog-corner {
+                grid-row: 1 / 3;
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                justify-content: center;
+                gap: 4px;
+                padding-bottom: 6px;
+            }
+            .jog-corner .btn {
+                width: 66px;
+                padding-inline: 0;
+            }
+            .jog-corner-l {
+                grid-column: 1 / 3;
+                padding-right: 8px;
+            }
+            .jog-corner-r {
+                grid-column: 4 / 6;
+                padding-left: 8px;
+            }
+            .jog-z {
+                width: 42px;
+                height: 200px;
+                --bs-border-radius-sm: var(--bs-border-radius);
+            }
+            .jog-z .jog-home,
+            .jog-btn:hover {
+                position: relative;
+                z-index: 1;
+            }
+            .jog-grid .jog-btn {
+                border-radius: 0;
+            }
+            .jog-btn {
+                font-weight: 600;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                gap: 2px;
+                padding: 0;
+            }
+            .jog-home {
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                gap: 3px;
+            }
+            .jog-home span {
+                transform: translateY(-1px);
+            }
+
+            .gcode-terminal {
+                flex: 1 1 0;
+                min-height: 80px;
+                overflow-y: auto;
+                border-top: 2px solid transparent;
+                padding: 6px 16px 8px;
+                font-family: var(--mono);
+                font-size: 0.78rem;
+                line-height: 1.45;
+                background: var(--terminal-bg);
+                color: var(--terminal-text);
+            }
+            .gcode-input-group .form-control,
+            .gcode-input-group .btn {
+                border-radius: 0;
+            }
+            .gcode-input-group .form-control {
+                font-family: var(--mono);
+                font-size: 0.82rem;
+            }
+            #gcode:focus {
+                border-color: var(--bs-border-color);
+                box-shadow: none;
+            }
+
+            #fanSlider {
+                --track-bg: linear-gradient(90deg, var(--accent-color) var(--p, 0%), var(--bs-border-color) var(--p, 0%));
+                --thumb-bg: var(--accent-color);
+                --thumb-shadow: none;
+            }
+            #fanSlider:hover,
+            #fanSlider:active {
+                --thumb-bg: var(--accent-hover);
+                --thumb-shadow: 0 0 4px 1px var(--accent-hover);
+            }
+            #fanSlider::-webkit-slider-runnable-track {
+                background: var(--track-bg);
+            }
+            #fanSlider::-moz-range-track {
+                background: var(--track-bg);
+            }
+            #fanSlider::-webkit-slider-thumb {
+                background-color: var(--thumb-bg);
+                border: 2px solid var(--bs-card-bg);
+                box-shadow: var(--thumb-shadow);
+            }
+            #fanSlider::-moz-range-thumb {
+                background-color: var(--thumb-bg);
+                border: 2px solid var(--bs-card-bg);
+                box-shadow: var(--thumb-shadow);
+            }
+            .legend-dot {
+                display: inline-block;
+                width: 10px;
+                height: 10px;
+                border-radius: 50%;
+            }
+            .legend-dot-hotend {
+                background: var(--hotend-color);
+            }
+            .legend-dot-bed {
+                background: var(--bed-color);
+            }
+            .temp-name {
+                min-width: 56px;
+            }
+            .temp-val {
+                min-width: 44px;
+            }
+            .temp-target {
+                min-width: 88px;
+            }
+            .preset-temp {
+                min-width: 76px;
+            }
+            .temp-input {
+                width: 112px;
+            }
+            .chart-wrap {
+                position: relative;
+                flex: 1 1 0;
+                min-height: 220px;
+            }
+            .chart-wrap canvas {
+                position: absolute;
+                inset: 0;
+            }
+        </style>
+    </head>
+
+    <body class="bg-body-tertiary">
+        <main class="container-xxl pb-2 min-vh-100 d-flex flex-column workspace-shell">
+            <!-- Header -->
+            <header class="pt-2 mb-2">
+                <div id="statusCard" class="card rounded-3 shadow-sm py-2 px-3 h-100 d-flex flex-column justify-content-between gap-2">
+                    <!-- Top Row -->
+                    <div class="d-flex flex-wrap align-items-center gap-2">
+                        <div class="d-flex align-items-center gap-2">
+                            <span class="fw-semibold text-nowrap">Printer Status</span>
+                            <span id="printerStatus" class="status-pill d-none"></span>
+                        </div>
+
+                        <div class="d-flex align-items-center gap-2 flex-grow-1" style="min-width: 140px">
+                            <span id="progressText" class="small fw-semibold text-secondary tabular">0%</span>
+                            <div class="progress flex-grow-1" style="height: 10px; border-radius: 999px">
+                                <div id="printProgress" class="progress-bar progress-bar-striped progress-bar-animated" style="width: 0%"></div>
+                            </div>
+                            <span id="elapsedTime" class="small fw-semibold text-secondary tabular d-none">0:00:00</span>
+                        </div>
+
+                        <div class="d-flex align-items-center gap-2 ms-auto">
+                            <span id="connStatus" class="status-pill conn-connecting">
+                                <span class="status-dot"></span>
+                                <span id="connText" class="tabular">Loading... 00%</span>
+                            </span>
+
+                            <script>
+                                (() => {
+                                    /*
+                                        Page load estimator for the MPSM's slow ESP8266 Wi-Fi (~20s for ~40 KB minified).
+                                        Because we can't read the streaming HTML total Content-Length, it estimates progress in two phases:
+                                        1 DOM Download (0% -> splitPct)
+                                             Tracks incoming HTML tags via DOM count (~140 elements in the document). Once
+                                             all tags have arrived, the browser has reached the large <script> block.
+                                        2 Script Download (splitPct -> 99%)
+                                             Measures the elapsed time from requestStart through the end of phase 1 to estimate
+                                             actual transfer speed, then paces the remaining percentage based on that.
+                                        Calibration (splitPct):
+                                          - Unminified source (webui.src.html) has newlines in <head> HTML above and the
+                                            bottom <script> is ~38% of total bytes -> splitPct = 38. Calibrate this with the mock's slow mode simulation.
+                                          - Minified build (webui.min.html on real printer, newlines stripped) HTML is ~28% of
+                                            bytes, plus ESP8266 latency makes phase 1 ~52% of time -> splitPct = 52.
+                                        Manual calibration:
+                                          - Counts to 99% too quickly   = lower splitPct (52 -> 51)
+                                          - Finishes loading before 99% = raise splitPct (52 -> 53)
+                                    */
+                                    const splitPct = document.head.innerHTML.includes('\n') ? 36 : 52; // mock : minified-on-real-printer
+
+                                    const el = document.getElementById('connText');
+                                    const tags = document.getElementsByTagName('*');
+                                    const startTags = tags.length;
+                                    const [nav] = performance.getEntriesByType('navigation');
+                                    const reqStart = nav ? performance.timeOrigin + nav.requestStart : Date.now() - 2000;
+
+                                    const HTML_DOM_TAG_COUNT = 140;
+                                    const remPct = 99 - splitPct;
+                                    let percent = 0;
+                                    let scriptStartTime = 0;
+
+                                    const timer = setInterval(() => {
+                                        if (!el.textContent.startsWith('Loading...')) {
+                                            clearInterval(timer);
+                                            return;
+                                        }
+                                        if (tags.length < HTML_DOM_TAG_COUNT) {
+                                            const domRatio = Math.min(1, (tags.length - startTags) / Math.max(1, HTML_DOM_TAG_COUNT - startTags));
+                                            percent = Math.max(percent, Math.round(domRatio * splitPct));
+                                        } else {
+                                            if (!scriptStartTime) scriptStartTime = Date.now();
+                                            const scriptDuration = Math.max(1000, (scriptStartTime - reqStart) * (remPct / splitPct));
+                                            const scriptPct = Math.min(remPct, Math.round(((Date.now() - scriptStartTime) / scriptDuration) * remPct));
+                                            percent = Math.max(percent, splitPct + scriptPct);
+                                        }
+                                        el.textContent = `Loading... ${percent}%`;
+                                    }, 200);
+                                })();
+                            </script>
+
+                            <button id="darkModeToggle" class="btn btn-outline-secondary btn-sm icon-btn">
+                                <svg
+                                    class="icon-moon"
+                                    width="14"
+                                    height="14"
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    stroke-width="2"
+                                    stroke-linecap="round"
+                                    stroke-linejoin="round"
+                                >
+                                    <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+                                </svg>
+                                <svg
+                                    class="icon-sun"
+                                    width="14"
+                                    height="14"
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    stroke-width="2"
+                                    stroke-linecap="round"
+                                    stroke-linejoin="round"
+                                >
+                                    <circle cx="12" cy="12" r="4" />
+                                    <path
+                                        d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"
+                                    />
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Bottom Row -->
+                    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
+                        <div class="d-flex gap-2">
+                            <button id="startPrintBtn" class="btn btn-sm fw-semibold is-disabled">Start Print</button>
+                            <button id="cancelPrintBtn" class="btn btn-outline-danger btn-sm fw-semibold is-disabled">Cancel</button>
+                        </div>
+
+                        <div id="dropzoneWrapper" class="upload-zone flex-grow-1 is-disabled" tabindex="0">
+                            <input id="gcodeFileInput" type="file" accept=".g,.gc,.gcode" class="d-none" />
+                            <span id="uploadLabel">Drop G-code or <u>browse</u> to print</span>
+                        </div>
+
+                        <div id="guardControls" class="d-flex flex-wrap align-items-center gap-2 is-disabled">
+                            <button id="fanGuardToggle" class="btn btn-sm guard-btn" title="Turn off fan and bed once hotend cools below 70">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M12 12c-2-2.67-4-4-6-4a4 4 0 1 0 0 8c2 0 4-1.33 6-4Zm0 0c2 2.67 4 4 6 4a4 4 0 0 0 0-8c-2 0-4 1.33-6 4Z" />
+                                    <path d="M12 12c2.67-2 4-4 4-6a4 4 0 0 0-8 0c0 2 1.33 4 4 6Zm0 0c-2.67 2-4 4-4 6a4 4 0 0 0 8 0c0-2-1.33-4-4-6Z" />
+                                </svg>
+                                <span id="fanGuardText">Fan Auto Off: Off</span>
+                            </button>
+
+                            <div class="d-inline-flex gap-2">
+                                <button
+                                    id="tempGuardToggle"
+                                    class="btn btn-sm guard-btn"
+                                    title="Sound a 30 second alarm and auto-cancel print if temperature error isn't resolved"
+                                >
+                                    <svg
+                                        width="14"
+                                        height="14"
+                                        viewBox="0 0 24 24"
+                                        fill="none"
+                                        stroke="currentColor"
+                                        stroke-width="2"
+                                        stroke-linecap="round"
+                                        stroke-linejoin="round"
+                                    >
+                                        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                                        <path d="m9 12 2 2 4-4" />
+                                    </svg>
+                                    <span id="tempGuardText">Temp Guard: Off</span>
+                                </button>
+                                <button id="testAlertBtn" class="btn btn-outline-secondary btn-sm icon-btn" title="Test the alert sound">
+                                    <svg
+                                        width="14"
+                                        height="14"
+                                        viewBox="0 0 24 24"
+                                        fill="none"
+                                        stroke="currentColor"
+                                        stroke-width="2"
+                                        stroke-linecap="round"
+                                        stroke-linejoin="round"
+                                    >
+                                        <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" />
+                                        <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" />
+                                    </svg>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Audio Unlock Warning (shown if web audio is disabled) -->
+                <div id="audioUnlockBanner" class="alert py-1 px-2 mt-2 mb-0 small d-none" role="alert">
+                    <strong>Sound muted by browser</strong> Click anywhere on this page to enable
+                </div>
+            </header>
+
+            <div class="row g-2 flex-grow-1">
+                <!-- Left Column -->
+                <div class="col-lg-5 d-flex flex-column gap-2">
+                    <!-- Motion Control -->
+                    <section id="motionCard" class="card rounded-3 shadow-sm is-disabled">
+                        <div class="card-header bg-transparent d-flex align-items-center justify-content-between fw-semibold py-2 px-3">
+                            <span id="motionTitle">Motion &amp; Extruder</span>
+                            <div class="d-flex gap-1 tabular">
+                                <span class="target-badge">X: <span id="posX">—</span></span>
+                                <span class="target-badge">Y: <span id="posY">—</span></span>
+                                <span class="target-badge">Z: <span id="posZ">—</span></span>
+                            </div>
+                        </div>
+
+                        <div class="p-2">
+                            <div id="jogControls" class="d-flex flex-wrap align-items-center justify-content-evenly gap-3" style="visibility: hidden">
+                                <!--
+                                    X/Y Jog Controls
+                                    Step distances can be customized by changing data-coarse and data-fine below. To reduce the HTML size (due
+                                    to the slow MPSM's Wi-Fi), Bootstrap classes, CSS grid positions, and such are omitted here and hydrated by bindMotionControls()
+                                -->
+                                <div class="jog-grid tabular">
+                                    <div class="jog-corner jog-corner-l">
+                                        <button id="jogStepBtn" class="btn btn-outline-secondary btn-sm" title="Toggle jog step size">Coarse</button>
+                                    </div>
+
+                                    <div class="jog-corner jog-corner-r">
+                                        <button id="jogUnlockBtn" class="btn btn-outline-danger btn-sm" title="Disable stepper motors">Unlock</button>
+                                        <button class="btn btn-outline-success btn-sm jog-home" data-axis="XYZ" data-id="X0 Y0 Z0" title="Home all axes">
+                                            <span class="fs-6 lh-1">⌂</span> ALL
+                                        </button>
+                                    </div>
+
+                                    <button class="jog-move" data-axis="Y" data-coarse="40" data-fine="1">+40</button>
+                                    <button class="jog-move" data-axis="Y" data-coarse="10" data-fine="0.1">+10</button>
+
+                                    <button class="jog-move" data-axis="X" data-coarse="-40" data-fine="-1">-40</button>
+                                    <button class="jog-move" data-axis="X" data-coarse="-10" data-fine="-0.1">-10</button>
+                                    <button
+                                        class="btn btn-outline-success btn-sm jog-btn jog-home"
+                                        style="grid-area: 3 / 3"
+                                        data-axis="XY"
+                                        data-id="X0 Y0"
+                                        title="Home X & Y"
+                                    >
+                                        <span class="fs-6 lh-1">⌂</span> XY
+                                    </button>
+                                    <button class="jog-move" data-axis="X" data-coarse="10" data-fine="0.1">+10</button>
+                                    <button class="jog-move" data-axis="X" data-coarse="40" data-fine="1">+40</button>
+
+                                    <button class="jog-move" data-axis="Y" data-coarse="-10" data-fine="-0.1">-10</button>
+                                    <button class="jog-move" data-axis="Y" data-coarse="-40" data-fine="-1">-40</button>
+                                </div>
+
+                                <!-- Z Jog Controls ... hydrated alongside X/Y buttons in bindMotionControls() -->
+                                <div class="btn-group-vertical tabular jog-z">
+                                    <button class="jog-move" data-axis="Z" data-coarse="40" data-fine="1">+40</button>
+                                    <button class="jog-move" data-axis="Z" data-coarse="10" data-fine="0.1">+10</button>
+                                    <button class="btn btn-outline-success btn-sm jog-btn jog-home" data-axis="Z" data-id="Z0" title="Home Z">
+                                        <span class="fs-6 lh-1">⌂</span> Z
+                                    </button>
+                                    <button class="jog-move" data-axis="Z" data-coarse="-10" data-fine="-0.1">-10</button>
+                                    <button class="jog-move" data-axis="Z" data-coarse="-40" data-fine="-1">-40</button>
+                                </div>
+
+                                <!-- Extruder Jog Controls -->
+                                <div class="d-flex flex-column gap-2">
+                                    <div class="text-secondary text-center">Extruder</div>
+                                    <div class="btn-group-vertical tabular" role="group">
+                                        <button class="btn btn-outline-warning btn-sm jog-move" data-axis="E" data-speed="F600" data-fixed="-350">
+                                            -350 Unload
+                                        </button>
+                                        <button class="btn btn-outline-warning btn-sm jog-move" data-axis="E" data-speed="F120" data-fixed="40">
+                                            +40 Purge
+                                        </button>
+                                        <button class="btn btn-outline-warning btn-sm jog-move" data-axis="E" data-speed="F100" data-fixed="10">
+                                            +10 Prime
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- Command Console -->
+                    <section class="card rounded-3 shadow-sm overflow-hidden d-flex flex-column flex-grow-1">
+                        <div class="card-header bg-transparent d-flex align-items-center justify-content-between fw-semibold py-2 px-3">
+                            <span>Console &amp; G-Code</span>
+                            <button
+                                id="clearLogBtn"
+                                class="btn btn-outline-secondary btn-sm"
+                                title="Clear console (or type CLEAR / CLS, or CLEAR_ALL to also delete command &amp; chart history)"
+                            >
+                                Clear
+                            </button>
+                        </div>
+                        <div id="gCodeLog" class="gcode-terminal"></div>
+                        <div id="rawGcodeForm" class="input-group input-group-sm gcode-input-group is-disabled">
+                            <input id="gcode" type="text" class="form-control border-0 border-top ps-3" placeholder="Send Command..." autocomplete="off" />
+                            <button
+                                id="sendCommandBtn"
+                                class="btn btn-outline-primary btn-sm border-0 border-top border-start px-3 fw-semibold"
+                                title="Send command or G-code (Up/Down arrows for history)"
+                            >
+                                Send
+                            </button>
+                        </div>
+                    </section>
+                </div>
+
+                <!-- Right Column -->
+                <div id="fanTempBox" class="col-lg-7 d-flex flex-column gap-2 is-disabled">
+                    <!-- Fan -->
+                    <section class="card rounded-3 shadow-sm p-2 px-3">
+                        <div class="d-flex align-items-center gap-2">
+                            <span class="fw-semibold text-nowrap">Fan</span>
+                            <span id="fanSpeedDisplay" class="target-badge tabular">—</span>
+                            <input id="fanSlider" type="range" class="form-range flex-grow-1" min="0" max="255" step="25.5" value="0" />
+                            <button id="fanOffBtn" class="btn btn-outline-danger btn-sm">Off</button>
+                        </div>
+                    </section>
+
+                    <!-- Hotend, Bed, Chart -->
+                    <section class="card rounded-3 shadow-sm overflow-hidden d-flex flex-column flex-grow-1">
+                        <div class="card-header bg-transparent d-flex align-items-center justify-content-between flex-wrap gap-2 fw-semibold py-2 px-3">
+                            <div class="d-flex align-items-center gap-2">
+                                <span class="legend-dot legend-dot-hotend"></span>
+                                <span class="temp-name">Hotend</span>
+                                <span class="target-badge tabular temp-val"><span id="hotendTemp">—</span></span>
+                                <span id="hotendTargetBadge" class="target-badge tabular temp-target">Target: <span id="hotendTargetTemp">—</span></span>
+                            </div>
+                            <div class="d-flex flex-wrap align-items-center gap-1">
+                                <!-- HOTEND PRESET BUTTONS (change data-temp and button text) -->
+                                <button class="btn btn-outline-secondary btn-sm preset-temp" data-cmd="T0" data-temp="210">PLA 210</button>
+                                <button class="btn btn-outline-secondary btn-sm preset-temp" data-cmd="T0" data-temp="225">TPU 225</button>
+
+                                <div class="input-group input-group-sm temp-input">
+                                    <input id="setHotendTempInput" type="number" min="0" max="300" class="form-control" placeholder="&deg;C" />
+                                    <button id="setHotendTempBtn" class="btn btn-outline-success">Set</button>
+                                </div>
+                                <button id="clearHotendTempBtn" class="btn btn-outline-danger btn-sm">Off</button>
+                            </div>
+                        </div>
+                        <div class="card-header bg-transparent d-flex align-items-center justify-content-between flex-wrap gap-2 fw-semibold py-2 px-3">
+                            <div class="d-flex align-items-center gap-2">
+                                <span class="legend-dot legend-dot-bed"></span>
+                                <span class="temp-name">Bed</span>
+                                <span class="target-badge tabular temp-val"><span id="bedTemp">—</span></span>
+                                <span id="bedTargetBadge" class="target-badge tabular temp-target">Target: <span id="bedTargetTemp">—</span></span>
+                            </div>
+                            <div class="d-flex flex-wrap align-items-center gap-1">
+                                <!-- BED PRESET BUTTONS (change data-temp and button text) -->
+                                <button class="btn btn-outline-secondary btn-sm preset-temp" data-cmd="P" data-temp="60">PLA 60</button>
+                                <button class="btn btn-outline-secondary btn-sm preset-temp" data-cmd="P" data-temp="50">TPU 50</button>
+
+                                <div class="input-group input-group-sm temp-input">
+                                    <input id="setBedTempInput" type="number" min="0" max="100" class="form-control" placeholder="&deg;C" />
+                                    <button id="setBedTempBtn" class="btn btn-outline-success">Set</button>
+                                </div>
+                                <button id="clearBedTempBtn" class="btn btn-outline-danger btn-sm">Off</button>
+                            </div>
+                        </div>
+                        <div class="p-2 d-flex flex-column flex-grow-1">
+                            <div class="chart-wrap">
+                                <canvas id="tempChartCanvas"></canvas>
+                            </div>
+                        </div>
+                    </section>
+                </div>
+            </div>
+        </main>
+
+        <script>
+            (() => {
+                const $ = (sel) => document.querySelector(sel);
+                const $$ = (sel) => document.querySelectorAll(sel);
+
+                // Helper function to set/get/delete settings from browser localStorage
+                const store = (key, val) => {
+                    try {
+                        if (val === undefined) return JSON.parse(localStorage.getItem(key));
+                        val === null ? localStorage.removeItem(key) : localStorage.setItem(key, JSON.stringify(val));
+                    } catch (_) {}
+                };
+
+                // LocalStorage Keys
+                const PRINT_SESSION_KEY = 'printerActiveSession';
+                const TEMP_CHART_KEY = 'printerTempHistory';
+                const CONSOLE_LOG_KEY = 'printerConsoleLog';
+                const CMD_HISTORY_KEY = 'printerCmdHistory';
+
+                // Configuration
+                const MAX_PROGRESS_THRESHOLD = 98; // Skip temp checks near print end (≥98%)
+                const HEATER_GRACE_MS = 15000; // 15s grace window for startup temp targets to be assigned
+                const ALERT_TIMEOUT_MS = 30000; // 30s before auto-cancel on unresolved fault
+                const INQUIRY_INTERVAL_MS = 5000; // 5s printer status polling interval when idle or printing
+                const FETCH_TIMEOUT_MS = 4000; // Abort fetch requests after 4s (must be < INQUIRY_INTERVAL_MS)
+                const CHART_POINTS = 240; // 240 samples × 5s poll interval = 20 minutes
+                const MAX_LOG_ENTRIES = 200;
+
+                // Printer State Control Groups
+                const onlineControls = ['#guardControls'];
+                const connectedControls = ['#fanTempBox', '#cancelPrintBtn'];
+                const idleControls = ['#dropzoneWrapper', '#motionCard', '#rawGcodeForm', '#startPrintBtn'];
+                const allControls = [...onlineControls, ...connectedControls, ...idleControls];
+
+                // Connection, Print & UI
+                const _axisPos = { X: null, Y: null, Z: null };
+                let _connectedViaBridge = false;
+                let _consoleHistory = [];
+                let _isStm32SdMounted = false; // true = STM32 holds SD SPI bus (M21); false = released to ESP8266 (M22)
+                let _pausePolling = false;
+                let _printerMode = 'loading';
+                let _printStartTime = 0;
+                let _printerWs = null;
+                let _remoteUploadName = '';
+                let _remoteUploadStart = 0;
+                let _statusError = '';
+                let _startPrintTimer = null;
+                let _wsIdleTimer = null;
+
+                // Temperatures
+                let _tempChart = null;
+                let _lastChartSampleTime = 0;
+                let _hotendTemp = 0;
+                let _hotendTargetTemp = 0;
+                let _bedTemp = 0;
+                let _bedTargetTemp = 0;
+                let _lastHotendTargetTemp = 0;
+                let _lastBedTargetTemp = 0;
+                let _hotendGuardTemp = 0;
+                let _bedGuardTemp = 0;
+
+                // Guards
+                let _fanGuardEnabled = Boolean(store('printerFanGuard'));
+                let _fanGuardArmed = false;
+                let _tempGuardEnabled = Boolean(store('printerTempGuard'));
+                let _tempGuardState = _tempGuardEnabled ? 'waiting' : 'off';
+                let _hotendGuardArmed = false;
+                let _bedGuardArmed = false;
+                let _firstTempReachedTime = 0;
+                let _alertStartTime = 0;
+                let _alertTimer = null;
+                let _lastGuardAlertReason = '';
+
+                function appendToLog({ time, message, isAlert }) {
+                    const log = $('#gCodeLog');
+                    const line = document.createElement('div');
+                    const isReply = message.startsWith('< ');
+                    const cls = isAlert ? 'text-danger fw-semibold' : isReply ? 'text-body' : '';
+
+                    line.innerHTML = `<span class="text-body-secondary">[${time}]</span> <span class="${cls}"></span>`;
+                    line.lastElementChild.textContent = message;
+                    log.appendChild(line);
+
+                    while (log.children.length > MAX_LOG_ENTRIES) {
+                        log.removeChild(log.firstChild);
+                    }
+
+                    log.scrollTop = log.scrollHeight;
+                }
+
+                function bindConfirmBtn(sel, idleCls, armedText, onConfirm) {
+                    let timer = null;
+                    const btn = $(sel);
+                    const label = btn.textContent;
+                    const reset = () => {
+                        delete btn.dataset.armed;
+                        btn.textContent = label;
+                        btn.classList.replace('btn-danger', idleCls);
+                    };
+                    btn.onclick = () => {
+                        if (!btn.dataset.armed) {
+                            btn.dataset.armed = '1';
+                            btn.textContent = armedText;
+                            btn.classList.replace(idleCls, 'btn-danger');
+                            timer = setTimeout(reset, 3000);
+                        } else {
+                            clearTimeout(timer);
+                            reset();
+                            onConfirm();
+                        }
+                    };
+                }
+
+                function bindConsoleControls() {
+                    $('#clearLogBtn').onclick = clearConsoleLog;
+                    const gcodeInput = $('#gcode');
+
+                    gcodeInput.oninput = () => {
+                        const { selectionStart, selectionEnd, value } = gcodeInput;
+                        const upper = value.toUpperCase();
+                        if (value !== upper) {
+                            gcodeInput.value = upper;
+                            gcodeInput.setSelectionRange(selectionStart, selectionEnd);
+                        }
+                    };
+
+                    const MAX_CMD_HISTORY = 20;
+                    const savedHistory = store(CMD_HISTORY_KEY);
+                    const cmdHistory = Array.isArray(savedHistory) ? savedHistory.slice(0, MAX_CMD_HISTORY) : [];
+                    let cmdHistoryIdx = -1;
+
+                    gcodeInput.onkeydown = (e) => {
+                        if (e.key === 'Enter') {
+                            e.preventDefault();
+                            $('#sendCommandBtn').click();
+                        } else if (e.key === 'ArrowUp' && cmdHistory.length) {
+                            e.preventDefault();
+                            cmdHistoryIdx = Math.min(cmdHistory.length - 1, cmdHistoryIdx + 1);
+                            gcodeInput.value = cmdHistory[cmdHistoryIdx];
+                        } else if (e.key === 'ArrowDown') {
+                            e.preventDefault();
+                            cmdHistoryIdx = Math.max(-1, cmdHistoryIdx - 1);
+                            gcodeInput.value = cmdHistoryIdx === -1 ? '' : cmdHistory[cmdHistoryIdx];
+                        }
+                    };
+
+                    $('#sendCommandBtn').onclick = async () => {
+                        const cmd = gcodeInput.value.trim();
+                        if (!cmd) return;
+                        if (cmd === 'CLEAR' || cmd === 'CLS') {
+                            clearConsoleLog();
+                            gcodeInput.value = '';
+                            return;
+                        } else if (cmd === 'CLEAR_ALL') {
+                            cmdHistory.length = 0;
+                            cmdHistoryIdx = -1;
+                            store(CMD_HISTORY_KEY, null);
+                            clearAllHistory();
+                            gcodeInput.value = '';
+                            return;
+                        }
+
+                        // Deduplicate, cap, and persist command history
+                        const existingIdx = cmdHistory.indexOf(cmd);
+                        if (existingIdx !== -1) cmdHistory.splice(existingIdx, 1);
+                        cmdHistory.unshift(cmd);
+                        if (cmdHistory.length > MAX_CMD_HISTORY) cmdHistory.length = MAX_CMD_HISTORY;
+                        cmdHistoryIdx = -1;
+                        store(CMD_HISTORY_KEY, cmdHistory);
+
+                        // Open port 81 briefly to capture any G-code output, then send command
+                        await openPrinterSocket();
+                        if (await sendPrinterCmd(`set?code=${encodeURIComponent(cmd)}`, cmd)) {
+                            gcodeInput.value = '';
+                            // The MPSM has 2 microcontrollers: ESP8266 (LCD display & web UI) and STM32 (motion controller).
+                            // The ESP8266 and STM32 share the SD card's SPI bus.
+                            // The ESP8266 can write uploads directly to the SD card, but lacks web UI endpoints for other
+                            // SD card operations like M20 (list files), M23 (select file), M24 (start/resume print), and M30 (delete file).
+                            // For these sent via the web UI console, the ESP8266 relies on the STM32 which must take
+                            // control of the SPI bus (M21). While the STM32 holds the bus, the ESP8266 can't write file uploads
+                            // until M22 is run to make the STM32 release the bus.
+                            // Example ideal order to list files via the web UI: M21 (STM32 mount), M20 (STM32 list), M22 (STM32 unmount).
+                            if (/^M21\b/.test(cmd)) {
+                                _isStm32SdMounted = true;
+                            } else if (/^M22\b/.test(cmd)) {
+                                _isStm32SdMounted = false;
+                            } else if (!_isStm32SdMounted && /^(M20|M23|M24|M30)\b/.test(cmd)) {
+                                logMessage('Hint: Run M21 first to mount SD card (and M22 when done to re-enable Wi-Fi uploads)');
+                            }
+                        }
+                    };
+                }
+
+                function bindEvents() {
+                    window.onpagehide = () => {
+                        saveChartHistory();
+                        if (_printerWs) _printerWs.close();
+                    };
+
+                    const banner = $('#audioUnlockBanner');
+                    const ctx = getAudioContext();
+
+                    if (ctx && ctx.state !== 'running') {
+                        banner.classList.remove('d-none');
+                        const unlockAudio = () => getAudioContext(true);
+                        ctx.addEventListener('statechange', () => {
+                            if (ctx.state === 'running') {
+                                document.removeEventListener('pointerdown', unlockAudio);
+                                document.removeEventListener('keydown', unlockAudio);
+                                banner.style.maxHeight = `${banner.offsetHeight}px`;
+                                requestAnimationFrame(() => banner.classList.add('banner-closing'));
+                                setTimeout(() => banner.classList.add('d-none'), 260);
+                            }
+                        });
+                        document.addEventListener('pointerdown', unlockAudio);
+                        document.addEventListener('keydown', unlockAudio);
+                    }
+
+                    $('#darkModeToggle').onclick = () => {
+                        const next = document.documentElement.getAttribute('data-bs-theme') !== 'dark';
+                        document.documentElement.setAttribute('data-bs-theme', next ? 'dark' : 'light');
+                        store('printerDarkMode', next ? 1 : 0);
+                        if (_tempChart) {
+                            saveChartHistory();
+                            _tempChart.destroy();
+                            _tempChart = createTempChart();
+                        }
+                    };
+
+                    bindPrintAndUploadControls();
+                    bindGuardAndThermalControls();
+                    bindMotionControls();
+                    bindConsoleControls();
+                }
+
+                function bindGuardAndThermalControls() {
+                    $('#fanGuardToggle').onclick = () => {
+                        _fanGuardEnabled = !_fanGuardEnabled;
+                        store('printerFanGuard', _fanGuardEnabled ? 1 : 0);
+                        setFanGuardState(false);
+                    };
+                    $('#tempGuardToggle').onclick = () => {
+                        _tempGuardEnabled = !_tempGuardEnabled;
+                        store('printerTempGuard', _tempGuardEnabled ? 1 : 0);
+                        setTempGuardState(_tempGuardEnabled ? 'waiting' : 'off');
+                    };
+                    $('#testAlertBtn').onclick = () => playSound('alert');
+
+                    [
+                        ['Hotend', 'T0'],
+                        ['Bed', 'P'],
+                    ].forEach(([name, cmd]) => {
+                        const inp = $(`#set${name}TempInput`);
+                        $(`#set${name}TempBtn`).onclick = () => sendTargetTemp(cmd, inp.value, `Set ${name} Temp`);
+                        $(`#clear${name}TempBtn`).onclick = () => sendTargetTemp(cmd, 0, `${name} Off`);
+                        inp.onkeydown = (e) => {
+                            if (e.key === 'Enter') $(`#set${name}TempBtn`).click();
+                        };
+                    });
+
+                    $$('.preset-temp').forEach((btn) => {
+                        btn.onclick = () => {
+                            const { temp, cmd } = btn.dataset;
+                            $(cmd === 'T0' ? '#setHotendTempInput' : '#setBedTempInput').value = temp;
+                            sendTargetTemp(cmd, temp, cmd === 'T0' ? 'Set Hotend Temp' : 'Set Bed Temp');
+                        };
+                    });
+
+                    $('#fanSlider').oninput = (e) => updateFanUI(e.target.value);
+                    $('#fanSlider').onchange = (e) => {
+                        const val = Number(e.target.value);
+                        sendFanSpeed(val);
+                        const shouldAutoArmFan = val > 0 && _fanGuardEnabled && !_fanGuardArmed && _printerMode === 'printing';
+                        if (shouldAutoArmFan) setFanGuardState(true);
+                    };
+                    $('#fanOffBtn').onclick = () => sendFanSpeed(0);
+                }
+
+                function bindMotionControls() {
+                    const MIN_EXTRUSION_TEMP = 175;
+                    const MAX_AXIS_MM = 120;
+                    let isMovePending = false;
+                    let isFineStep = false;
+
+                    const flashMoveMsg = (msg) => {
+                        const hdr = $('#motionTitle');
+                        hdr.innerHTML = `<span class="text-danger">${msg}</span>`;
+                        setTimeout(() => {
+                            hdr.textContent = 'Motion & Extruder';
+                        }, 1500);
+                    };
+
+                    const applyJogStep = (btn, useFine) => {
+                        const step = Number(useFine ? btn.dataset.fine : btn.dataset.coarse);
+                        btn.dataset.fixed = step;
+                        btn.textContent = (step > 0 ? '+' : '') + step;
+                    };
+
+                    // Toggle jog increments between data-coarse and data-fine values defined on each button
+                    $('#jogStepBtn').onclick = (e) => {
+                        isFineStep = !isFineStep;
+                        e.currentTarget.textContent = isFineStep ? 'Fine' : 'Coarse';
+                        $$('.jog-btn.jog-move').forEach((btn) => applyJogStep(btn, isFineStep));
+                    };
+
+                    $('#jogUnlockBtn').onclick = async () => {
+                        if (await sendPrinterCmd('set?code=M84', 'M84; Disable Steppers')) {
+                            setAxisPos('XYZ', '—');
+                        }
+                    };
+
+                    $$('.jog-home').forEach((btn) => {
+                        btn.onclick = async () => {
+                            const { id: target, axis: axisLabel } = btn.dataset;
+                            const logMsg = `G28 ${target}; Home ${axisLabel === 'XYZ' ? 'All' : axisLabel}`;
+                            if (await sendPrinterCmd(`set?code=${encodeURIComponent(`G28 ${target}`)}`, logMsg)) {
+                                setAxisPos(axisLabel, 0);
+                            }
+                        };
+                    });
+
+                    // [grid-area (row/col), border/radius classes] mapped to the 8 .jog-grid buttons in DOM order:
+                    // Y+ outer/inner, X- outer/inner, X+ inner/outer, Y- inner/outer.
+                    const xyGridMeta = [
+                        ['1/3', 'border-bottom-0 rounded-top'],
+                        ['2/3', 'border-bottom-0'],
+                        ['3/1', 'border-end-0 rounded-start'],
+                        ['3/2', 'border-end-0'],
+                        ['3/4', 'border-start-0'],
+                        ['3/5', 'border-start-0 rounded-end'],
+                        ['4/3', 'border-top-0'],
+                        ['5/3', 'border-top-0 rounded-bottom'],
+                    ];
+
+                    const xyGridBtns = Array.from($$('.jog-grid .jog-move'));
+
+                    $$('.jog-move').forEach((btn) => {
+                        const { axis } = btn.dataset;
+
+                        // Hydrate X/Y/Z buttons with Bootstrap styling and grid layout
+                        if (axis !== 'E') {
+                            const [area, extra] = xyGridMeta[xyGridBtns.indexOf(btn)] || ['', ''];
+                            btn.className = `btn btn-outline-${axis === 'Z' ? 'info' : 'primary'} btn-sm jog-btn jog-move ${extra}`.trim();
+                            if (area) btn.style.gridArea = area;
+                            applyJogStep(btn, false);
+                        }
+
+                        btn.onclick = async () => {
+                            // Prevent overlapping Wi-Fi requests or queuing moves while motors are still executing
+                            if (isMovePending) {
+                                flashMoveMsg('Please wait...');
+                                return;
+                            }
+                            const dist = Number(btn.dataset.fixed);
+
+                            // Prevent cold extrusion / filament grinding below MIN_EXTRUSION_TEMP
+                            if (axis === 'E' && _hotendTemp < MIN_EXTRUSION_TEMP) {
+                                flashMoveMsg(`Hotend < ${MIN_EXTRUSION_TEMP}°C`);
+                                return;
+                            }
+
+                            // Enforce MPSM soft limits when position is known (an axis was homed)
+                            const knownPos = axis !== 'E' && _axisPos[axis] !== null;
+                            const nextPos = knownPos ? Number((_axisPos[axis] + dist).toFixed(2)) : null;
+
+                            if (knownPos && (nextPos < 0 || nextPos > MAX_AXIS_MM)) {
+                                flashMoveMsg(nextPos < 0 ? `Min ${axis} (0mm)` : `Max ${axis} (${MAX_AXIS_MM}mm)`);
+                                return;
+                            }
+
+                            // Enforce a wait time when a move is still in flight
+                            let holdUntil = 0;
+                            isMovePending = true;
+                            const speed = btn.dataset.speed || (axis === 'Z' ? 'F90' : 'F2400');
+                            const feedrate = parseInt(speed.replace(/\D/g, ''), 10) || 2400;
+                            const moveDurationMs = Math.round((Math.abs(dist) / feedrate) * 60000);
+
+                            // Use relative positioning (G91) for the jog step, then restore absolute mode (G90)
+                            // since users often type-in absolution positions
+                            const gcode = `G91\nG1 ${speed} ${axis}${dist}\nG90`;
+                            const label =
+                                axis === 'E'
+                                    ? dist < 0
+                                        ? `Retract ${Math.abs(dist)}mm`
+                                        : `Extrude ${dist}mm`
+                                    : `Move ${axis} ${dist > 0 ? '+' : ''}${dist}mm`;
+                            const logMsg = `${gcode.replace(/\n/g, ' ')}; ${label}`;
+
+                            try {
+                                if (await sendPrinterCmd(`set?code=${encodeURIComponent(gcode)}`, logMsg)) {
+                                    holdUntil = Date.now() + moveDurationMs;
+                                    if (knownPos) setAxisPos(axis, nextPos);
+                                }
+                            } finally {
+                                const remaining = Math.max(0, holdUntil - Date.now());
+                                if (remaining > 0) {
+                                    setTimeout(() => {
+                                        isMovePending = false;
+                                    }, remaining);
+                                } else {
+                                    isMovePending = false;
+                                }
+                            }
+                        };
+                    });
+
+                    $('#jogControls').style.visibility = '';
+                }
+
+                function bindPrintAndUploadControls() {
+                    $('#startPrintBtn').onclick = () => sendPrinterCmd('set?code=M565', 'M565; Start Print');
+                    bindConfirmBtn('#cancelPrintBtn', 'btn-outline-danger', 'Confirm Cancel?', cancelPrint);
+
+                    const dz = $('#dropzoneWrapper');
+                    const statusCard = $('#statusCard');
+                    const fileInput = $('#gcodeFileInput');
+
+                    dz.onclick = () => fileInput.click();
+                    statusCard.ondragover = (e) => {
+                        e.preventDefault();
+                        if (_printerMode === 'idle') dz.classList.add('drag-over');
+                    };
+                    statusCard.ondragleave = (e) => {
+                        if (!statusCard.contains(e.relatedTarget)) dz.classList.remove('drag-over');
+                    };
+                    statusCard.ondrop = (e) => {
+                        e.preventDefault();
+                        dz.classList.remove('drag-over');
+                        if (_printerMode === 'idle' && e.dataTransfer.files.length) uploadFile(e.dataTransfer.files[0]);
+                    };
+                    fileInput.onchange = () => {
+                        if (fileInput.files.length) uploadFile(fileInput.files[0]);
+                    };
+                }
+
+                async function cancelPrint() {
+                    const CANCEL_SETTLE_MS = 1000;
+
+                    _pausePolling = true; // Temporarily pause /inquiry polls while shutoff commands are in flight
+                    store(PRINT_SESSION_KEY, null);
+                    setPrinterMode('canceling');
+
+                    stopRepeatingAlertSound();
+                    playSound('shutdown');
+
+                    const pause = (ms) => new Promise((r) => setTimeout(r, ms));
+                    try {
+                        await sendPrinterCmd('set?cmd={P:X}', 'M524; Cancel Print {P:X}');
+                        // Wait for the STM32 to close cache.gc over SPI and drain any queued M104/M140
+                        // start G-code lines so they don't overwrite the heater-off commands below.
+                        await pause(CANCEL_SETTLE_MS);
+                        await sendTargetTemp('T0', 0, 'Hotend Off');
+                        await sendTargetTemp('P', 0, 'Bed Off');
+                    } finally {
+                        _pausePolling = false;
+                    }
+                }
+
+                function clearAllHistory() {
+                    clearConsoleLog();
+                    store(TEMP_CHART_KEY, null);
+                    _lastChartSampleTime = 0;
+                    if (_tempChart) {
+                        _tempChart.data.datasets.forEach((ds) => {
+                            ds.data = Array(CHART_POINTS).fill(null);
+                        });
+                        _tempChart.update('none');
+                    }
+                }
+
+                function clearConsoleLog() {
+                    _consoleHistory = [];
+                    store(CONSOLE_LOG_KEY, null);
+                    $('#gCodeLog').innerHTML = '';
+                }
+
+                function createChartGradient(ctx, hex) {
+                    const grad = ctx.createLinearGradient(0, 0, 0, 240);
+                    grad.addColorStop(0, `${hex}30`);
+                    grad.addColorStop(1, `${hex}00`);
+                    return grad;
+                }
+
+                function createTempChart() {
+                    const ctx = $('#tempChartCanvas').getContext('2d');
+                    const [hotendData, hotendTargetData, bedData, bedTargetData] = loadChartHistory();
+                    const palette = getChartPalette();
+
+                    const makeLine = (yAxisID, data, color, isTarget, order) => ({
+                        yAxisID,
+                        data,
+                        borderColor: color,
+                        borderWidth: 2,
+                        pointRadius: 0,
+                        order,
+                        ...(isTarget
+                            ? { borderDash: [6, 4], fill: false, stepped: true }
+                            : { backgroundColor: createChartGradient(ctx, color), fill: true, tension: 0.1 }),
+                    });
+
+                    const makeAxis = (position, max, text, color, stepSize, drawGrid) => ({
+                        type: 'linear',
+                        position,
+                        min: 0,
+                        max,
+                        border: { display: false },
+                        title: { display: true, text, color, font: { size: 11, weight: '600' } },
+                        ticks: { stepSize, includeBounds: false, color, font: { size: 11 } },
+                        grid: drawGrid ? { color: palette.grid } : { drawOnChartArea: false },
+                    });
+
+                    return new Chart(ctx, {
+                        type: 'line',
+                        data: {
+                            labels: Array.from({ length: CHART_POINTS }, (_, i) =>
+                                i === 0 ? '-20m' : i === CHART_POINTS / 2 ? '-10m' : i === CHART_POINTS - 1 ? 'Now' : '',
+                            ),
+
+                            datasets: [
+                                makeLine('y', hotendData, palette.hotend, false, 2),
+                                makeLine('y', hotendTargetData, palette.hotendTarget, true, 0),
+                                makeLine('yBed', bedData, palette.bed, false, 3),
+                                makeLine('yBed', bedTargetData, palette.bedTarget, true, 1),
+                            ],
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            animation: false,
+                            events: [],
+                            plugins: { legend: { display: false }, tooltip: { enabled: false } },
+                            scales: {
+                                x: {
+                                    border: { display: false },
+                                    grid: { display: false },
+                                    ticks: {
+                                        autoSkip: false,
+                                        maxRotation: 0,
+                                        color: palette.xTicks,
+                                        font: { size: 10 },
+                                        callback(val) {
+                                            return this.getLabelForValue(val) || null;
+                                        },
+                                    },
+                                },
+                                y: makeAxis('left', 305, 'Hotend', palette.hotend, 50, true),
+                                yBed: makeAxis('right', 105, 'Bed', palette.bed, 20, false),
+                            },
+                        },
+                    });
+                }
+
+                async function evaluateFanGuard() {
+                    if (!_fanGuardEnabled) return;
+
+                    const FAN_GUARD_TEMP = 70;
+
+                    if (!_fanGuardArmed && _hotendTemp > FAN_GUARD_TEMP) {
+                        setFanGuardState(true);
+                        logMessage(`Fan Auto Off: Armed (hotend > ${FAN_GUARD_TEMP})`);
+                    } else if (_fanGuardArmed && _hotendTemp < FAN_GUARD_TEMP && _printerMode !== 'printing') {
+                        setFanGuardState(false);
+                        logMessage(`Fan Auto Off: Triggered (hotend < ${FAN_GUARD_TEMP})`);
+                        // Serialize shutoff commands so the ESP8266 handles one request at a time
+                        await sendFanSpeed(0);
+                        await sendTargetTemp('P', 0, 'Bed Off');
+                    }
+                }
+
+                function evaluateTempGuard(progress) {
+                    if (!_tempGuardEnabled || _tempGuardState === 'tripped') return '';
+
+                    const HOTEND_TOLERANCE_C = 10;
+                    const BED_TOLERANCE_C = 4;
+                    const now = Date.now();
+
+                    // Track the latest non-zero target so mid-print heater shutoffs are still detected
+                    const hotendChanged = _hotendTargetTemp > 0 && _hotendTargetTemp !== _lastHotendTargetTemp;
+                    if (hotendChanged) _lastHotendTargetTemp = _hotendTargetTemp;
+
+                    const bedChanged = _bedTargetTemp > 0 && _bedTargetTemp !== _lastBedTargetTemp;
+                    if (bedChanged) _lastBedTargetTemp = _bedTargetTemp;
+
+                    // Target-based guard ceilings
+                    const hotendTargetGuard = _lastHotendTargetTemp - HOTEND_TOLERANCE_C;
+                    const bedTargetGuard = _lastBedTargetTemp - BED_TOLERANCE_C;
+
+                    // Arm each heater's guard once it reaches its initial operating threshold
+                    if (!_hotendGuardArmed && _lastHotendTargetTemp > 0 && _hotendTemp > hotendTargetGuard) {
+                        _hotendGuardArmed = true;
+                        _hotendGuardTemp = hotendTargetGuard;
+                        logMessage(`Temp Guard: Monitoring Hotend (${_hotendTemp} > ${_hotendGuardTemp} guard temp)`);
+                    }
+                    if (!_bedGuardArmed && _lastBedTargetTemp > 0 && _bedTemp > bedTargetGuard) {
+                        _bedGuardArmed = true;
+                        _bedGuardTemp = bedTargetGuard;
+                        logMessage(`Temp Guard: Monitoring Bed (${_bedTemp} > ${_bedGuardTemp} guard temp)`);
+                    }
+
+                    // Ratchet active guard thresholds as temperatures rise (or step down if target is lowered)
+                    if (_hotendGuardArmed) {
+                        const nextHotendGuard = Math.min(hotendTargetGuard, Math.max(_hotendGuardTemp, _hotendTemp - HOTEND_TOLERANCE_C));
+                        if (nextHotendGuard !== _hotendGuardTemp) {
+                            _hotendGuardTemp = nextHotendGuard;
+                            if (hotendChanged) logMessage(`Temp Guard: Hotend guard updated (${_hotendGuardTemp} guard temp)`);
+                        }
+                    }
+                    if (_bedGuardArmed) {
+                        const nextBedGuard = Math.min(bedTargetGuard, Math.max(_bedGuardTemp, _bedTemp - BED_TOLERANCE_C));
+                        if (nextBedGuard !== _bedGuardTemp) {
+                            _bedGuardTemp = nextBedGuard;
+                            if (bedChanged) logMessage(`Temp Guard: Bed guard updated (${_bedGuardTemp} guard temp)`);
+                        }
+                    }
+
+                    // Record when the first heater finishes warming up (slicers often heat bed, then hotend sequentially)
+                    const reachedHotend = _lastHotendTargetTemp > 0 && _hotendTemp >= _lastHotendTargetTemp;
+                    const reachedBed = _lastBedTargetTemp > 0 && _bedTemp >= _lastBedTargetTemp;
+                    if (_firstTempReachedTime === 0 && (reachedHotend || reachedBed)) {
+                        _firstTempReachedTime = now;
+                    }
+
+                    let alertType = '';
+                    let alertReason = '';
+
+                    // Skip checks near the end of a print (≥98%), when end G-code intentionally turns off the heaters
+                    if (progress < MAX_PROGRESS_THRESHOLD) {
+                        // Give start G-code 15s to set heater targets (M104/M140) before triggering an alert
+                        const neitherHeaterSet = _lastHotendTargetTemp === 0 && _lastBedTargetTemp === 0;
+                        const startupGraceExpired = now - _printStartTime > HEATER_GRACE_MS;
+
+                        const missingOneHeater = _lastHotendTargetTemp === 0 || _lastBedTargetTemp === 0;
+                        const secondHeaterGraceExpired =
+                            _lastGuardAlertReason === 'no_target' || (_firstTempReachedTime > 0 && now - _firstTempReachedTime > HEATER_GRACE_MS);
+
+                        if (neitherHeaterSet && startupGraceExpired) {
+                            alertType = 'no_target';
+                            alertReason = 'Hotend and bed are off!';
+                        } else if (missingOneHeater && secondHeaterGraceExpired) {
+                            alertType = 'no_target';
+                            alertReason = _lastHotendTargetTemp === 0 ? 'Hotend is off!' : 'Bed is off!';
+                        } else if (_hotendGuardArmed && _hotendTargetTemp === 0) {
+                            alertType = 'hotend_off';
+                            alertReason = 'Hotend is off!';
+                        } else if (_bedGuardArmed && _bedTargetTemp === 0) {
+                            alertType = 'bed_off';
+                            alertReason = 'Bed is off!';
+                        } else if (_hotendGuardArmed && _hotendTemp < _hotendGuardTemp) {
+                            alertType = 'hotend_drop';
+                            alertReason = `Hotend too cold! (${_hotendTemp} < ${_hotendGuardTemp} guard temp)`;
+                        } else if (_bedGuardArmed && _bedTemp < _bedGuardTemp) {
+                            alertType = 'bed_drop';
+                            alertReason = `Bed too cold! (${_bedTemp} < ${_bedGuardTemp} guard temp)`;
+                        }
+                    }
+
+                    if (alertType) {
+                        if (_tempGuardState !== 'alert') {
+                            _alertStartTime = now;
+                            setTempGuardState('alert');
+                        }
+                        if (alertType !== _lastGuardAlertReason) {
+                            _lastGuardAlertReason = alertType;
+                            logMessage(`Temp Guard: ALERT - ${alertReason}`, true);
+                        }
+                        // Auto-cancel print if the temperature issue isn't resolved within 30s
+                        if (now - _alertStartTime >= ALERT_TIMEOUT_MS) {
+                            _statusError = 'Canceled by Temp Guard';
+                            setTempGuardState('tripped');
+                            cancelPrint();
+                            logMessage(`Temp Guard: PRINT CANCELED - ${alertReason}`, true);
+                        }
+                    } else {
+                        if (_tempGuardState === 'alert') logMessage('Temp Guard: Alert cleared');
+                        setTempGuardState(_hotendGuardArmed || _bedGuardArmed ? 'armed' : 'waiting');
+                    }
+
+                    return alertReason;
+                }
+
+                async function fetchInquiry() {
+                    const controller = new AbortController();
+                    const timer = setTimeout(() => controller.abort(), FETCH_TIMEOUT_MS);
+                    try {
+                        const res = await fetch(`inquiry?_=${Date.now()}`, {
+                            signal: controller.signal,
+                            cache: 'no-store',
+                        });
+                        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                        return await res.text();
+                    } finally {
+                        clearTimeout(timer);
+                    }
+                }
+
+                function formatDuration(ms) {
+                    const totalSec = Math.max(0, Math.floor(ms / 1000));
+                    const hrs = Math.floor(totalSec / 3600);
+                    const mins = Math.floor((totalSec % 3600) / 60);
+                    const secs = totalSec % 60;
+                    return `${hrs}:${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+                }
+
+                function getAudioContext(shouldResume = false) {
+                    if (!getAudioContext.ctx) {
+                        const Ctx = window.AudioContext || window.webkitAudioContext;
+                        if (Ctx) getAudioContext.ctx = new Ctx();
+                    }
+                    const ctx = getAudioContext.ctx;
+                    if (ctx && shouldResume && ctx.state === 'suspended') {
+                        ctx.resume().catch(() => {});
+                    }
+                    return ctx;
+                }
+
+                function getChartPalette() {
+                    const styles = getComputedStyle(document.documentElement);
+                    const isDark = document.documentElement.getAttribute('data-bs-theme') === 'dark';
+                    return {
+                        hotend: styles.getPropertyValue('--hotend-color').trim(),
+                        hotendTarget: isDark ? '#fb923c' : '#b91c1c',
+                        bed: styles.getPropertyValue('--bed-color').trim(),
+                        bedTarget: isDark ? '#7dd3fc' : '#0369a1',
+                        xTicks: isDark ? '#a3a3a3' : '#64748b',
+                        grid: isDark ? 'rgba(255, 255, 255, 0.08)' : 'rgba(100, 116, 139, 0.14)',
+                    };
+                }
+
+                function getRestoredPrintStart(currentProgress, prevMode) {
+                    if (prevMode === 'idle') return Date.now();
+                    const SESSION_VALID_MS = 600000;
+                    const saved = store(PRINT_SESSION_KEY);
+                    const isSamePrint =
+                        saved &&
+                        typeof saved.startTime === 'number' &&
+                        currentProgress >= saved.lastProgress &&
+                        (currentProgress > 0 || Date.now() - saved.lastSeen < SESSION_VALID_MS);
+                    return isSamePrint ? saved.startTime : Date.now();
+                }
+
+                // Returns true while a bridge upload is active so pollPrinter() skips normal print-session sync
+                function syncRemoteUpload(remoteFile, status, prevMode) {
+                    if (remoteFile.startsWith('UPLOADING:')) {
+                        const [, pctStr, ...nameParts] = remoteFile.split(':');
+                        const pct = parseInt(pctStr, 10) || 0;
+                        const upName = nameParts.join(':');
+
+                        if (prevMode !== 'uploading') {
+                            _remoteUploadName = upName;
+                            _remoteUploadStart = Date.now();
+                            setPrinterMode('uploading');
+                            $('#uploadLabel').textContent = `Uploading ${upName}`;
+                            logMessage(`Uploading ${upName}...`);
+                        }
+
+                        updateProgress(pct);
+                        return true;
+                    }
+
+                    if (prevMode === 'uploading' && _remoteUploadName) {
+                        const dur = formatDuration(Date.now() - _remoteUploadStart);
+
+                        if (remoteFile) {
+                            logMessage(`Uploaded ${remoteFile} (${dur})`);
+                        } else {
+                            _statusError = `Upload failed: ${_remoteUploadName}`;
+                            logMessage(_statusError, true);
+                        }
+
+                        _remoteUploadName = '';
+                        _remoteUploadStart = 0;
+                        resetUploadUI(remoteFile);
+                    } else if (remoteFile && $('#uploadLabel').textContent !== remoteFile) {
+                        $('#uploadLabel').textContent = remoteFile;
+                    } else if (status === 'I' && prevMode === 'printing') {
+                        resetUploadUI();
+                    }
+
+                    return false;
+                }
+
+                function initTempChart() {
+                    if (typeof Chart === 'undefined') {
+                        $('#tempChartCanvas').parentElement.innerHTML =
+                            '<div class="text-secondary small text-center my-auto">Chart unavailable (offline)</div>';
+                        return;
+                    }
+
+                    _tempChart = createTempChart();
+                    setInterval(() => {
+                        if (_printerMode === 'printing') updateElapsedTime();
+                    }, 1000);
+                }
+
+                function loadChartHistory() {
+                    const empty = () => Array.from({ length: 4 }, () => Array(CHART_POINTS).fill(null));
+                    const saved = store(TEMP_CHART_KEY);
+                    if (!saved || !Array.isArray(saved.series) || saved.series.length !== 4) return empty();
+
+                    const gapPoints = Math.floor((Date.now() - saved.timestamp) / INQUIRY_INTERVAL_MS);
+                    if (gapPoints < 0 || gapPoints >= CHART_POINTS) return empty();
+
+                    return saved.series.map((arr) => {
+                        if (!Array.isArray(arr)) return Array(CHART_POINTS).fill(null);
+                        const trimmed = arr.slice(-CHART_POINTS).slice(gapPoints);
+                        const padLeft = Math.max(0, CHART_POINTS - trimmed.length - gapPoints);
+                        return [...Array(padLeft).fill(null), ...trimmed, ...Array(gapPoints).fill(null)];
+                    });
+                }
+
+                function loadConsoleLog() {
+                    const saved = store(CONSOLE_LOG_KEY);
+                    if (!Array.isArray(saved)) return;
+                    _consoleHistory = saved.slice(-MAX_LOG_ENTRIES);
+                    _consoleHistory.forEach(appendToLog);
+                }
+
+                function logMessage(message, isAlert = false) {
+                    const entry = { time: new Date().toTimeString().slice(0, 8), message, isAlert };
+                    _consoleHistory.push(entry);
+
+                    if (_consoleHistory.length > MAX_LOG_ENTRIES) _consoleHistory = _consoleHistory.slice(-MAX_LOG_ENTRIES);
+
+                    appendToLog(entry);
+                    store(CONSOLE_LOG_KEY, _consoleHistory);
+                }
+
+                // Opens an on-demand web socket to the MPSM's port 81 serial stream so console
+                // commands can display responses without keeping a socket open 24/7.
+                function openPrinterSocket() {
+                    if (!location.hostname || location.protocol === 'file:') return Promise.resolve();
+
+                    const WS_IDLE_CLOSE_MS = 10000;
+                    const WS_CONNECT_TIMEOUT_MS = 400;
+
+                    // Close the socket after 10s of silence to free up the ESP8266
+                    const resetIdleClose = () => {
+                        clearTimeout(_wsIdleTimer);
+                        _wsIdleTimer = setTimeout(() => {
+                            if (_printerWs) _printerWs.close();
+                        }, WS_IDLE_CLOSE_MS);
+                    };
+
+                    // Reuse the existing connection if another command is sent before it closes
+                    if (_printerWs && _printerWs.readyState === WebSocket.OPEN) {
+                        resetIdleClose();
+                        return Promise.resolve();
+                    }
+
+                    return new Promise((resolve) => {
+                        try {
+                            const ws = new WebSocket(`ws://${location.hostname}:81/`);
+                            let buf = '';
+                            _printerWs = ws;
+
+                            const done = () => {
+                                resetIdleClose();
+                                resolve();
+                            };
+
+                            // Don't block commands if port 81 is unavailable
+                            const connectTimeout = setTimeout(done, WS_CONNECT_TIMEOUT_MS);
+
+                            ws.onopen = () => {
+                                clearTimeout(connectTimeout);
+                                done();
+                            };
+
+                            ws.onmessage = (e) => {
+                                if (typeof e.data !== 'string') return;
+                                resetIdleClose();
+                                buf += e.data;
+
+                                // The MPSM's UART buffer occasionally drops a newline before "echo:",
+                                // concatenating two lines together; split those back apart before parsing.
+                                const lines = buf.replace(/([^\r\n])echo:\s*/gi, '$1\n').split(/\r?\n/);
+                                buf = lines.pop(); // Hold any incomplete trailing fragment until the next chunk
+
+                                lines.forEach((raw) => {
+                                    const line = raw.trim().replace(/^echo:\s*/i, '');
+                                    // Skip blank lines, bare "ok" acks, temp broadcasts
+                                    if (!line || /^ok\b/i.test(line) || /^T:\d/.test(line)) return;
+                                    logMessage(`< ${line}`);
+                                });
+                            };
+
+                            ws.onclose = ws.onerror = () => {
+                                clearTimeout(connectTimeout);
+                                clearTimeout(_wsIdleTimer);
+                                if (_printerWs === ws) _printerWs = null;
+                                resolve();
+                            };
+                        } catch (_) {
+                            resolve();
+                        }
+                    });
+                }
+
+                function parseInquiry(rawText) {
+                    // Expected format: "T<hotend>/<target>P<bed>/<target>/<progress><statusChar>|<filename>"
+                    // The <filename> suffix isn't sent by the stock printer; it's appended by bridge.js
+                    // and we use this to know if we're connected via the bridge.
+                    const [statusPart, rawFile] = rawText.split('|');
+                    const values = statusPart.match(/\d+/g);
+                    if (!values || values.length < 4) return null;
+
+                    return {
+                        hotend: parseInt(values[0], 10),
+                        hotendTarget: parseInt(values[1], 10) || 0,
+                        bed: parseInt(values[2], 10),
+                        bedTarget: parseInt(values[3], 10) || 0,
+                        progress: parseInt(values[4], 10) || 0,
+                        // The final character indicates printer state ('I' = Idle, 'P' = Printing)
+                        status: statusPart.trim().slice(-1),
+                        remoteFile: rawFile?.trim() || '',
+                        connectedViaBridge: rawText.includes('|'),
+                    };
+                }
+
+                function playSound(type) {
+                    try {
+                        const ctx = getAudioContext(true);
+                        if (!ctx || ctx.state !== 'running') return;
+
+                        if (type === 'alert') {
+                            for (let i = 0; i < 3; i++) {
+                                const start = ctx.currentTime + i * 0.42;
+                                playTone(ctx, 'triangle', 980, 740, start, start + 0.14, 0.34, 0.4, 0.6);
+                            }
+                        } else if (type === 'done') {
+                            [
+                                [523.25, 0.0, 0.25],
+                                [659.25, 0.14, 0.25],
+                                [783.99, 0.28, 0.28],
+                                [659.25, 0.46, 0.22],
+                                [783.99, 0.6, 0.28],
+                                [1046.5, 0.78, 0.75],
+                            ].forEach(([freq, offset, dur]) => {
+                                const start = ctx.currentTime + offset;
+                                playTone(ctx, 'triangle', freq, freq, start, start + 0.1, dur, 0.25);
+                            });
+                        } else if (type === 'shutdown') {
+                            [
+                                [311.13, 0.0, 0.22],
+                                [220.0, 0.2, 0.45],
+                            ].forEach(([freq, offset, dur]) => {
+                                const start = ctx.currentTime + offset;
+                                playTone(ctx, 'triangle', freq, freq, start, start + 0.1, dur, 0.4);
+                            });
+                        }
+                    } catch (_) {}
+                }
+
+                function playTone(ctx, type, f1, f2, t0, tRamp, dur, g1, g2) {
+                    const osc = ctx.createOscillator();
+                    const gain = ctx.createGain();
+                    osc.type = type;
+                    osc.frequency.setValueAtTime(f1, t0);
+                    osc.frequency.setValueAtTime(f2, tRamp);
+                    gain.gain.setValueAtTime(g1, t0);
+                    if (g2) gain.gain.setValueAtTime(g2, t0 + 0.24);
+                    gain.gain.exponentialRampToValueAtTime(0.001, t0 + dur);
+                    osc.connect(gain);
+                    gain.connect(ctx.destination);
+                    osc.start(t0);
+                    osc.stop(t0 + dur);
+                }
+
+                async function pollPrinter() {
+                    if (_pausePolling) {
+                        setTimeout(pollPrinter, INQUIRY_INTERVAL_MS);
+                        return;
+                    }
+
+                    // Poll at INQUIRY_INTERVAL_MS by default
+                    let pollDelay = INQUIRY_INTERVAL_MS;
+
+                    try {
+                        const raw = await fetchInquiry();
+                        const data = parseInquiry(raw);
+                        if (!data) return;
+
+                        _connectedViaBridge = data.connectedViaBridge;
+                        updateTemperatures(data);
+                        recordChartPoint(true);
+
+                        const prevMode = _printerMode;
+                        if (syncRemoteUpload(data.remoteFile, data.status, prevMode)) {
+                            // Poll faster during bridge uploads so the progress bar updates smoothly
+                            pollDelay = 1000;
+                            return;
+                        }
+
+                        syncPrintSession(data.status, data.progress, prevMode);
+
+                        // Await any triggered shutoff commands before scheduling the next poll
+                        await evaluateFanGuard();
+                        const alertReason = _printerMode === 'printing' ? evaluateTempGuard(data.progress) : '';
+
+                        updateStatus(data.status, data.progress, alertReason);
+
+                        if (_printerMode === 'canceling') {
+                            // Shorten interval while canceling so the UI switches to idle more quickly
+                            pollDelay = 1000;
+                        }
+                    } catch (_) {
+                        if (_printerMode !== 'uploading') {
+                            setPrinterMode('disconnected');
+                            resetUI();
+                        }
+                        recordChartPoint(false);
+                    } finally {
+                        setTimeout(pollPrinter, pollDelay);
+                    }
+                }
+
+                function postUpload(file, trackXhrProgress = true) {
+                    return new Promise((resolve, reject) => {
+                        const formData = new FormData();
+                        formData.append('file', file, file.name);
+
+                        const xhr = new XMLHttpRequest();
+                        xhr.open('POST', '/upload');
+                        if (trackXhrProgress) {
+                            xhr.upload.onprogress = (e) => {
+                                if (e.lengthComputable) updateProgress(Math.round((e.loaded / e.total) * 100));
+                            };
+                        }
+                        xhr.onload = () => (xhr.status >= 200 && xhr.status < 300 ? resolve() : reject(new Error(`HTTP ${xhr.status}`)));
+                        xhr.onerror = () => reject(new Error('Network error'));
+                        xhr.send(formData);
+                    });
+                }
+
+                function recordChartPoint(online) {
+                    if (!_tempChart) return;
+                    const now = Date.now();
+                    if (now - _lastChartSampleTime < INQUIRY_INTERVAL_MS - 250) return;
+                    _lastChartSampleTime = now;
+
+                    const values = [
+                        online ? _hotendTemp : null,
+                        online && _hotendTargetTemp > 0 ? _hotendTargetTemp : null,
+                        online ? _bedTemp : null,
+                        online && _bedTargetTemp > 0 ? _bedTargetTemp : null,
+                    ];
+                    _tempChart.data.datasets.forEach((ds, idx) => {
+                        ds.data.shift();
+                        ds.data.push(values[idx]);
+                    });
+
+                    saveChartHistory();
+                    if (!document.hidden) _tempChart.update('none');
+                }
+
+                function renderStatusBadge(alertReason = '') {
+                    if (_printerMode === 'loading' || _printerMode === 'disconnected') return updateStatusBadge('');
+                    if (_printerMode === 'uploading') return updateStatusBadge('Uploading');
+                    if (_printerMode === 'canceling') return updateStatusBadge('Canceling...');
+                    if (_statusError) return updateStatusBadge(_statusError, 'error');
+                    if (_tempGuardState === 'alert' && alertReason) return updateStatusBadge(alertReason, 'alert');
+                    updateStatusBadge(_printerMode === 'printing' ? 'Printing' : 'Idle');
+                }
+
+                function resetGuards() {
+                    _firstTempReachedTime = _alertStartTime = _lastHotendTargetTemp = _lastBedTargetTemp = _hotendGuardTemp = _bedGuardTemp = 0;
+                    _hotendGuardArmed = _bedGuardArmed = false;
+                    stopRepeatingAlertSound();
+                    setTempGuardState('waiting');
+                    setFanGuardState(false);
+                }
+
+                function resetUI() {
+                    // State variables
+                    _statusError = '';
+                    _connectedViaBridge = false;
+                    _printStartTime = 0;
+                    _hotendTemp = _hotendTargetTemp = _bedTemp = _bedTargetTemp = 0;
+
+                    // Header
+                    renderStatusBadge();
+                    $('#elapsedTime').classList.add('d-none');
+                    $('#elapsedTime').textContent = '0:00:00';
+                    resetUploadUI();
+                    resetGuards();
+
+                    // Left & Right Columns
+                    setAxisPos('XYZ', '—');
+                    updateFanUI(0, '—');
+                    $('#hotendTemp').textContent = '—';
+                    $('#bedTemp').textContent = '—';
+                    updateTargetBadge('hotend', NaN);
+                    updateTargetBadge('bed', NaN);
+                }
+
+                function resetUploadUI(filename = '') {
+                    updateProgress(0);
+                    $('#gcodeFileInput').value = '';
+                    if (filename) {
+                        $('#uploadLabel').textContent = filename;
+                    } else {
+                        $('#uploadLabel').innerHTML = 'Drop G-code or <u>browse</u> to print';
+                    }
+                }
+
+                function saveChartHistory() {
+                    if (!_tempChart) return;
+                    store(TEMP_CHART_KEY, {
+                        timestamp: Date.now(),
+                        series: _tempChart.data.datasets.map((ds) => ds.data),
+                    });
+                }
+
+                function sendFanSpeed(speed) {
+                    const val = Math.round(Number(speed));
+                    const percent = Math.round((val / 255) * 100);
+                    updateFanUI(val);
+                    return sendPrinterCmd(`set?code=${encodeURIComponent(`M106 S${val}`)}`, `M106 S${val}; Set Fan Speed ${percent}%`);
+                }
+
+                // Sends a single HTTP command to the MPSM's ESP8266.
+                // Callers await multi-step command sequences rather than firing requests in parallel
+                // so the Wi-Fi chip does not drop sockets or overrun the STM32's UART RX buffer.
+                async function sendPrinterCmd(url, logMsg = '') {
+                    const controller = new AbortController();
+                    const timer = setTimeout(() => controller.abort(), FETCH_TIMEOUT_MS);
+                    try {
+                        const res = await fetch(`${url}&_=${Date.now()}`, {
+                            signal: controller.signal,
+                            cache: 'no-store',
+                        });
+                        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                        if (logMsg) logMessage(logMsg);
+                        return true;
+                    } catch (err) {
+                        if (logMsg) logMessage(`Error: ${logMsg} (${err.message})`, true);
+                        return false;
+                    } finally {
+                        clearTimeout(timer);
+                    }
+                }
+
+                function sendTargetTemp(prefix, temp, label) {
+                    const num = Math.max(0, Math.round(Number(temp) || 0));
+                    // MPSM's web API expects zero-padded 3-digit values, eg. {C:T0210} or {C:P060}
+                    const padded = String(num).padStart(3, '0');
+                    const gcode = `${prefix === 'T0' ? 'M104' : 'M140'} S${num}`;
+                    const raw = `{C:${prefix}${padded}}`;
+                    return sendPrinterCmd(`set?cmd=${raw}`, `${gcode}; ${label} ${raw}`);
+                }
+
+                function setAxisPos(axes, val) {
+                    axes.split('').forEach((a) => {
+                        _axisPos[a] = typeof val === 'number' ? val : null;
+                        $(`#pos${a}`).textContent = val;
+                    });
+                }
+
+                function setControlState(selectors, state) {
+                    const disabled = state === 'disabled';
+                    selectors.forEach((sel) => $(sel).classList.toggle('is-disabled', disabled));
+                }
+
+                function setFanGuardState(armed) {
+                    _fanGuardArmed = armed && _fanGuardEnabled;
+                    const btn = $('#fanGuardToggle');
+                    btn.classList.remove('fan-waiting', 'fan-armed');
+                    if (!_fanGuardEnabled) {
+                        $('#fanGuardText').textContent = 'Fan Auto Off: Off';
+                    } else if (_fanGuardArmed) {
+                        btn.classList.add('fan-armed');
+                        $('#fanGuardText').textContent = 'Fan Auto Off: Armed';
+                    } else {
+                        btn.classList.add('fan-waiting');
+                        $('#fanGuardText').textContent = 'Fan Auto Off: Waiting';
+                    }
+                }
+
+                function setPrinterMode(mode) {
+                    if (mode === _printerMode) return;
+                    const prevMode = _printerMode;
+                    _printerMode = mode;
+
+                    if (mode !== 'idle') {
+                        if (_startPrintTimer !== null) {
+                            clearTimeout(_startPrintTimer);
+                            _startPrintTimer = null;
+                        }
+                        if (_printerWs) _printerWs.close();
+                    }
+
+                    if (mode === 'uploading' || mode === 'printing') {
+                        _statusError = '';
+                    }
+
+                    const isOffline = mode === 'loading' || mode === 'disconnected';
+                    const wasOffline = prevMode === 'loading' || prevMode === 'disconnected';
+                    const connPill = $('#connStatus');
+
+                    if (isOffline) {
+                        connPill.className = `status-pill ${mode === 'loading' ? 'conn-connecting' : 'conn-disconnected'}`;
+                        $('#connText').textContent = mode === 'loading' ? 'Loading...' : 'Disconnected';
+                        if (mode === 'disconnected') logMessage('Printer Disconnected', true);
+                    } else if (wasOffline) {
+                        connPill.className = 'status-pill conn-connected';
+                        $('#connText').textContent = 'Connected';
+                        logMessage('Printer Connected');
+                    }
+
+                    setControlState(allControls, 'disabled');
+                    $('#dropzoneWrapper').classList.toggle('pe-none', mode === 'uploading');
+
+                    if (!isOffline) {
+                        setControlState(onlineControls, 'enabled');
+                        if (mode === 'uploading') {
+                            setControlState(['#dropzoneWrapper'], 'enabled');
+                        } else {
+                            setControlState(connectedControls, 'enabled');
+                            if (mode === 'idle') setControlState(idleControls, 'enabled');
+                        }
+                    }
+
+                    renderStatusBadge();
+                }
+
+                function setTempGuardState(state) {
+                    const nextState = _tempGuardEnabled ? state : 'off';
+                    const states = {
+                        off: ['', 'Temp Guard: Off'],
+                        alert: ['temp-alert', 'Temp Guard: ALERT'],
+                        armed: ['temp-armed', 'Temp Guard: Armed'],
+                        tripped: ['temp-tripped', 'Temp Guard: TRIPPED'],
+                        waiting: ['temp-waiting', _printerMode === 'printing' ? 'Temp Guard: Heating' : 'Temp Guard: Waiting'],
+                    };
+                    const [cls, label] = states[nextState] || states.waiting;
+                    const textEl = $('#tempGuardText');
+
+                    if (nextState === _tempGuardState && textEl.textContent === label) return;
+                    _tempGuardState = nextState;
+
+                    const btn = $('#tempGuardToggle');
+                    btn.classList.remove('temp-waiting', 'temp-armed', 'temp-alert', 'temp-tripped');
+                    if (nextState !== 'alert') stopRepeatingAlertSound();
+                    if (cls) btn.classList.add(cls);
+                    textEl.textContent = label;
+
+                    if (nextState === 'alert' && _alertTimer === null) {
+                        playSound('alert');
+                        _alertTimer = setInterval(() => playSound('alert'), 2200);
+                    }
+                }
+
+                function stopRepeatingAlertSound() {
+                    if (_alertTimer !== null) {
+                        clearInterval(_alertTimer);
+                        _alertTimer = null;
+                    }
+                    _lastGuardAlertReason = '';
+                }
+
+                function syncPrintSession(status, progress, prevMode) {
+                    if (status === 'P') {
+                        _isStm32SdMounted = true; // STM32 holds the SD SPI bus while printing
+                        if (_printerMode !== 'canceling') setPrinterMode('printing');
+
+                        if (prevMode !== 'printing' && prevMode !== 'canceling') {
+                            // Initialize print session timing
+                            _printStartTime = getRestoredPrintStart(progress, prevMode);
+
+                            // Reset per-print UI readouts and guards
+                            $('#elapsedTime').classList.remove('d-none');
+                            updateElapsedTime();
+                            resetGuards();
+                            setAxisPos('XYZ', '—');
+                            updateFanUI(0, '—');
+                        }
+
+                        store(PRINT_SESSION_KEY, {
+                            startTime: _printStartTime,
+                            lastProgress: progress,
+                            lastSeen: Date.now(),
+                        });
+                    } else if (status === 'I') {
+                        if (prevMode === 'printing' || prevMode === 'canceling') {
+                            _isStm32SdMounted = false; // STM32 releases the SD SPI bus once printing stops
+                        }
+                        setPrinterMode('idle');
+                        store(PRINT_SESSION_KEY, null);
+
+                        const finishedNormally = prevMode === 'printing' && _tempGuardState !== 'tripped';
+                        if (finishedNormally) {
+                            updateElapsedTime();
+                            logMessage(`Print Complete (${formatDuration(Date.now() - _printStartTime)})`);
+                            playSound('done');
+                        }
+                    }
+                }
+
+                function updateElapsedTime() {
+                    $('#elapsedTime').textContent = formatDuration(Date.now() - _printStartTime);
+                }
+
+                function updateFanUI(speed, label) {
+                    const val = Math.round(Number(speed));
+                    const percent = Math.round((val / 255) * 100);
+                    const slider = $('#fanSlider');
+                    slider.value = val;
+                    slider.style.setProperty('--p', `${percent}%`);
+                    $('#fanSpeedDisplay').textContent = label ?? (percent === 0 ? 'Off' : `${percent}%`);
+                }
+
+                function updateProgress(percent) {
+                    $('#printProgress').style.width = `${percent}%`;
+                    $('#progressText').textContent = `${percent}%`;
+                }
+
+                function updateStatus(status, progress, alertReason) {
+                    if (status === 'I') {
+                        updateProgress(0);
+                        stopRepeatingAlertSound();
+                        if (_tempGuardEnabled && (_tempGuardState === 'armed' || _tempGuardState === 'alert')) {
+                            setTempGuardState('waiting');
+                        }
+                    } else if (status === 'P') {
+                        updateProgress(progress);
+                    }
+
+                    renderStatusBadge(alertReason);
+                }
+
+                function updateStatusBadge(text, style = '') {
+                    const badge = $('#printerStatus');
+                    const key = `${text}|${style}`;
+                    if (badge.dataset.s === key) return;
+                    badge.dataset.s = key;
+                    badge.classList.toggle('d-none', !text);
+                    badge.classList.toggle('status-alert', style === 'alert');
+                    badge.classList.toggle('text-danger', style === 'error');
+                    badge.textContent = text;
+                }
+
+                function updateTargetBadge(type, tempValue) {
+                    const num = Number(tempValue);
+                    $(`#${type}TargetTemp`).textContent = Number.isNaN(num) ? '—' : num;
+                    $(`#${type}TargetBadge`).classList.toggle(`active-${type}`, !Number.isNaN(num) && num > 0);
+                }
+
+                function updateTemperatures(data) {
+                    _hotendTemp = data.hotend;
+                    _hotendTargetTemp = data.hotendTarget;
+                    _bedTemp = data.bed;
+                    _bedTargetTemp = data.bedTarget;
+
+                    $('#hotendTemp').textContent = _hotendTemp;
+                    updateTargetBadge('hotend', _hotendTargetTemp);
+                    $('#bedTemp').textContent = _bedTemp;
+                    updateTargetBadge('bed', _bedTargetTemp);
+                }
+
+                async function uploadFile(file) {
+                    const UPLOAD_SETTLE_MS = 2000;
+
+                    // Validate file extension
+                    if (!file || !file.name.toLowerCase().includes('.g')) {
+                        logMessage('Upload rejected: not a valid G-code file (.g / .gc / .gcode)', true);
+                        return;
+                    }
+
+                    // Initialize upload state and lock UI
+                    const uploadStart = Date.now();
+                    if (!_connectedViaBridge) _pausePolling = true;
+                    setPrinterMode('uploading');
+                    updateProgress(0);
+                    $('#uploadLabel').textContent = `Uploading ${file.name}`;
+
+                    try {
+                        // Tell the STM32 to release the SPI bus if the user happened to mount it (via M21),
+                        // since the ESP8266 needs it to write the file upload
+                        if (_isStm32SdMounted) {
+                            if (await sendPrinterCmd('set?code=M22', 'M22; Release SD card')) {
+                                _isStm32SdMounted = false;
+                                await new Promise((r) => setTimeout(r, 150));
+                            }
+                        }
+
+                        // Increase the MPSM Wi-Fi module transfer speed from its default S2 setting
+                        // (S4 is supposed to be safe across V1/V2/Delta ... only V1 supports S5/S6)
+                        // Measured speeds uploading a 2.8MB file on a V1 (v29.42 firmware):
+                        // S2 (default) = 37 KB/s, S3 = 55 KB/s, S4 = 69 KB/s, S5 = 76 KB/s, S6 = 83 KB/s
+                        if (await sendPrinterCmd('set?code=M563%20S4')) {
+                            logMessage('M563 S4; Set upload speed');
+                            await new Promise((r) => setTimeout(r, 150));
+                        }
+
+                        // Upload file and start print after SD card settle delay
+                        logMessage(`Uploading ${file.name}...`);
+                        await postUpload(file, !_connectedViaBridge);
+                        resetUploadUI(file.name);
+                        logMessage(`Uploaded ${file.name} (${formatDuration(Date.now() - uploadStart)})`);
+
+                        _startPrintTimer = setTimeout(() => {
+                            _startPrintTimer = null;
+                            if (_printerMode === 'idle') {
+                                sendPrinterCmd('set?code=M565', 'M565; Start Print');
+                            }
+                        }, UPLOAD_SETTLE_MS);
+                    } catch (err) {
+                        _statusError = `Upload failed: ${err.message}`;
+                        resetUploadUI();
+                        logMessage(_statusError, true);
+                    } finally {
+                        _pausePolling = false;
+                        setPrinterMode('idle');
+                    }
+                }
+
+                // Initialization
+                loadConsoleLog();
+                bindEvents();
+                resetUI();
+                initTempChart();
+                pollPrinter();
+            })();
+        </script>
+    </body>
+</html>
