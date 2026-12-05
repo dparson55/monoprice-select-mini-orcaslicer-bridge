@@ -1,8 +1,13 @@
 # Monoprice Select Mini Web UI & OrcaSlicer Bridge
 
-This is a 2026-era Web UI and Node.js bridge that adds full OrcaSlicer **Upload**, **Upload & Print**, and **Device** tab support. It provides audio alerts, temperature protection, fan auto-off, command console with persistent history, and a mock printer simulator for testing failure modes and demonstration without the real printer.
+This is a 2026-era Web UI and Node.js bridge that adds OrcaSlicer **Upload**, **Upload & Print**, and **Device** tab support. It provides audio alerts, temperature protection, fan auto-off, command console with persistent history, and a mock printer simulator for testing failure modes and demonstration without the real printer.
 
-[![Demo and Short Walkthrough](http://img.youtube.com/vi/AkdNUqfguA0/default.jpg)](https://youtu.be/AkdNUqfguA0) Video Demo and Short Walkthrough
+<div align="center">
+  <div><strong>Video Demo and Short Walkthrough</strong></div>
+  <a href="https://youtu.be/AkdNUqfguA0">
+    <img src="http://img.youtube.com/vi/AkdNUqfguA0/hqdefault.jpg" alt="Monoprice Select Mini Web UI & OrcaSlicer Bridge Demo" width="600">
+  </a>
+</div>
 
 ## Quick Start
 
@@ -30,10 +35,10 @@ This is a 2026-era Web UI and Node.js bridge that adds full OrcaSlicer **Upload*
   - [`bridge.js` _(Run with node directly using macOS/Linux/Windows)_](#bridgejs-run-with-node-directly-using-macoslinuxwindows)
   - [`mock.js` _(Run with node directly for macOS/Linux/Windows)_](#mockjs-run-with-node-directly-for-macoslinuxwindows)
 - [Connecting OrcaSlicer to the Bridge](#connecting-orcaslicer-to-the-bridge)
-- [Using the Mock](#using-the-mock)
 - [Customizing the Web UI](#customizing-the-web-ui)
   - [Temperature Preset Buttons](#temperature-preset-buttons)
   - [Temp Guard Tolerances](#temp-guard-tolerances)
+- [Using the Mock](#using-the-mock)
 
 ## Features
 
@@ -235,25 +240,6 @@ node mock.js --port 8090 --slow
 
 ![Connect OrcaSlicer 4](images/connect_orcaslicer_4.png)
 
-## Using the Mock
-
-To test the Web UI, Temp Guard, or OrcaSlicer integration without a physical printer:
-
-- **Windows:** Double-click `start.cmd` and choose one of the _Mock Printer_ options (instant load or simulated slow Wi-Fi), or run `start.cmd --mode mock`. You can point your web browser to either the bridge or mock but for OrcaSlicer, you must point it at the bridge since the mock does not expose all the HTTP endpoints OrcaSlicer requires.
-- **macOS/Linux/Windows:** Run `node mock.js` in a terminal to start the mock. If you want to use OrcaSlicer with the mock, open a separate terminal and run `node bridge.js` and point OrcaSlicer to the bridge.
-
-Once you have the mock running, type `HELP` in the mock's terminal to see the available commands.
-
-![Using the Mock 1](images/mock_usage_1.png)
-
-Before starting a print or file upload on the Web UI, you can set up a failure to test, eg. `DROP` to simulate a hotend heater/thermistor failure mid-print.
-
-![Using the Mock 2](images/mock_usage_2.png)
-
-Then enable the **Temp Guard** and hit **Print** to ensure the Temp Guard alerts on the failure and ultimately cancels the print (after 30 seconds). And note that when a print is in progress the command console is disabled in the Web UI, but you can still enter commands into the mock's terminal window, eg. `HEAT` if you'd like the printer to simulate recovering from the `DROP` failure before the Temp Guard cancels the print.
-
-![Using the Mock 3](images/mock_usage_3.png)
-
 ## Customizing the Web UI
 
 ### Temperature Preset Buttons
@@ -287,3 +273,21 @@ function evaluateTempGuard(progress) {
     const now = Date.now();
 ```
 
+## Using the Mock
+
+To test the Web UI, Temp Guard, or OrcaSlicer integration without a physical printer:
+
+- **Windows:** Double-click `start.cmd` and choose one of the _Mock Printer_ options (instant load or simulated slow Wi-Fi), or run `start.cmd --mode mock`. You can point your web browser to either the bridge or mock but for OrcaSlicer, you must point it at the bridge since the mock does not expose all the HTTP endpoints OrcaSlicer requires.
+- **macOS/Linux/Windows:** Run `node mock.js` in a terminal to start the mock. If you want to use OrcaSlicer with the mock, open a separate terminal and run `node bridge.js` and point OrcaSlicer to the bridge.
+
+Once you have the mock running, type `HELP` in the mock's terminal to see the available commands.
+
+![Using the Mock 1](images/mock_usage_1.png)
+
+Before starting a print or file upload on the Web UI, you can set up a failure to test, eg. `DROP` to simulate a hotend heater/thermistor failure mid-print.
+
+![Using the Mock 2](images/mock_usage_2.png)
+
+Then enable the **Temp Guard** and hit **Print** to ensure the Temp Guard alerts on the failure and ultimately cancels the print (after 30 seconds). And note that when a print is in progress the command console is disabled in the Web UI, but you can still enter commands into the mock's terminal window, eg. `HEAT` if you'd like the printer to simulate recovering from the `DROP` failure before the Temp Guard cancels the print.
+
+![Using the Mock 3](images/mock_usage_3.png)
