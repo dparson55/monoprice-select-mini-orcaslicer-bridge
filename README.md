@@ -14,7 +14,6 @@ This is a 2026-era Web UI and Node.js bridge that adds full OrcaSlicer **Upload*
 
 ## Table of Contents
 
-- [Quick Start](#quick-start)
 - [Features](#features)
   - [Web UI (`webui.src.html` and minified version for uploading to the printer `webui.min.html`)](#web-ui-webuisrchtml-and-minified-version-for-uploading-to-the-printer-webuiminhtml)
   - [OrcaSlicer Bridge (`bridge.js`)](#orcaslicer-bridge-bridgejs)
