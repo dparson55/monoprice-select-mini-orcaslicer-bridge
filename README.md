@@ -12,6 +12,28 @@ This is a 2026-era Web UI and Node.js bridge that adds full OrcaSlicer **Upload*
 
 ![Printing in OrcaSlicer](images/print_in_orcaslicer.png)
 
+## Table of Contents
+
+- [Quick Start](#quick-start)
+- [Features](#features)
+  - [Web UI (`webui.src.html` and minified version for uploading to the printer `webui.min.html`)](#web-ui-webuisrchtml-and-minified-version-for-uploading-to-the-printer-webuiminhtml)
+  - [OrcaSlicer Bridge (`bridge.js`)](#orcaslicer-bridge-bridgejs)
+  - [Mock MP Select Mini (`mock.js`)](#mock-mp-select-mini-mockjs)
+- [Prerequisites](#prerequisites)
+- [MP Select Mini Wi-Fi Setup](#mp-select-mini-wi-fi-setup)
+- [Deploy the Web UI to Your Printer](#deploy-the-web-ui-to-your-printer)
+  - [Option 1: Manual Upload via http://your-printer-ip/up](#option-1-manual-upload-via-httpyour-printer-ipup)
+  - [Option 2: Minify and Upload via `deploy.cmd`](#option-2-minify-and-upload-via-deploycmd)
+- [Starting the Bridge](#starting-the-bridge)
+  - [`start.cmd` _(Windows Launcher)_](#startcmd-windows-launcher)
+  - [`bridge.js` _(Run with node directly using macOS/Linux/Windows)_](#bridgejs-run-with-node-directly-using-macoslinuxwindows)
+  - [`mock.js` _(Run with node directly for macOS/Linux/Windows)_](#mockjs-run-with-node-directly-for-macoslinuxwindows)
+- [Connecting OrcaSlicer to the Bridge](#connecting-orcaslicer-to-the-bridge)
+- [Using the Mock](#using-the-mock)
+- [Customizing the Web UI](#customizing-the-web-ui)
+  - [Temperature Preset Buttons](#temperature-preset-buttons)
+  - [Temp Guard Tolerances](#temp-guard-tolerances)
+
 ## Features
 
 ### Web UI (`webui.src.html` and minified version for uploading to the printer `webui.min.html`)
