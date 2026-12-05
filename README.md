@@ -258,7 +258,7 @@ You can easily add/remove/change the temperature buttons, simply open `webui.src
 <button class="btn btn-outline-secondary btn-sm preset-temp" data-cmd="P" data-temp="50">TPU 50</button>
 ```
 
-After saving the file, if using the bridge with the option to serve the local file, simply press **F5** when on OrcaSlicer's **Device** tab (click somewhere inside the device tab allow F5 to work) or in your web browser and you will see the update. If you're having the bridge proxy the Web UI from the printer, run `deploy.cmd` to minify and upload the new Web UI before pressing F5 to see the changes.
+After saving the file, if using the bridge with the option to serve the local file, simply press **F5** when on OrcaSlicer's **Device** tab (click somewhere inside the device tab allows F5 to work) or in your web browser and you will see the update. If you're having the bridge proxy the Web UI from the printer, run `deploy.cmd` to minify and upload the new Web UI before pressing F5 to see the changes.
 
 ### Temp Guard Tolerances
 
