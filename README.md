@@ -3,7 +3,7 @@
 This is a 2026-era Web UI and Node.js bridge that adds OrcaSlicer **Upload**, **Upload & Print**, and **Device** tab support. It provides audio alerts, temperature protection, fan auto-off, command console with persistent history, and a mock printer simulator for testing failure modes and demonstration without the real printer.
 
 <div align="center">
-  <div><strong>Video Demo and Short Walkthrough</strong></div>
+  <div><strong>Video Demo</strong></div>
   <a href="https://youtu.be/AkdNUqfguA0">
     <img src="http://img.youtube.com/vi/AkdNUqfguA0/hqdefault.jpg" alt="Monoprice Select Mini Web UI & OrcaSlicer Bridge Demo" width="600">
   </a>
