@@ -2,6 +2,8 @@
 
 This is a 2026-era Web UI and Node.js bridge that adds full OrcaSlicer **Upload**, **Upload & Print**, and **Device** tab support. It provides audio alerts, temperature protection, fan auto-off, command console with persistent history, and a mock printer simulator for testing failure modes and demonstration without the real printer.
 
+[![Demo and Short Walkthrough](http://img.youtube.com/vi/AkdNUqfguA0/default.jpg)](https://youtu.be/AkdNUqfguA0) Video Demo and Short Walkthrough
+
 ## Quick Start
 
 **Windows:** Install Node.js `winget install OpenJS.NodeJS.LTS`, edit `PRINTER` at the top of `start.cmd` with your printer's IP address, double-click `start.cmd`, then pick the `Printer - Local UI` option.
