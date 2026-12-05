@@ -15,7 +15,7 @@ This is a 2026-era Web UI and Node.js bridge that adds OrcaSlicer **Upload**, **
 
 **macOS / Linux:** Install Node.js, run `node bridge.js --printer <printer-ip> --html webui.src.html`.
 
-**OrcaSlicer:** Click the Wi-Fi icon next to your printer profile, set **Host Type** to `Octo/Klipper`, **URL** to `http://localhost:8088`, and confirm with **Test**. You now have full OrcaSlicer integration.
+**OrcaSlicer:** Click the Wi-Fi icon next to your printer profile, set **Host Type** to `Octo/Klipper`, **URL** to `http://localhost:8088`, and confirm with **Test**. You now have OrcaSlicer integration.
 
 ![Printing in OrcaSlicer](images/print_in_orcaslicer.png)
 
