@@ -89,9 +89,9 @@ winget install OpenJS.NodeJS.LTS
 
 1. Place a `.gcode` file on an SD card containing your network's Wi-Fi credentials and "print" it (run it) on the printer:
 
-```gcode
-M550 Network_SSID
-M551 Network_Password
+```
+M550 Your_2.4GHz_Network_SSID
+M551 Your_Network_Password
 M552
 ```
 
