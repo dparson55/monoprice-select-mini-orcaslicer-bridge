@@ -75,8 +75,8 @@ _Note: The Web UI works in 2026-era desktop and mobile browsers with an internet
 
 ## Prerequisites
 
-- **Web UI:** Monoprice Select Mini UI Controller firmware >= 42. See https://www.thetylergibson.com/monoprice-select-mini-part-2-flashing-the-firmware/ for details.
-- **OrcaSlicer Bridge & Mock MP Select Mini:** [Node.js](https://nodejs.org/) >= 22
+- Monoprice Select Mini UI Controller firmware >= 42. See https://www.thetylergibson.com/monoprice-select-mini-part-2-flashing-the-firmware/ for details.
+- [Node.js](https://nodejs.org/) >= 22
 
 ```bat
 :: Check if you already have node installed
