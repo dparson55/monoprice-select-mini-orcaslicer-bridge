@@ -182,12 +182,6 @@ start.cmd --mode mock --slow
 ```bash
 node bridge.js --printer <host[:port]> [--port <bridge-port>] [--html <path>] [--help]
 ```
-
-- `--printer <host[:port]>` _(required)_ - Printer hostname or IP address.
-- `--port <bridge-port>` - Local port for OrcaSlicer and your browser to connect to (default: 8088).
-- `--html <path>` - Serve a local HTML file instead of streaming the page from the printer.
-- `--help`, `-h`
-
 **Examples:**
 
 ```bash
